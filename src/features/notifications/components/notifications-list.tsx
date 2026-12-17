@@ -3,6 +3,7 @@
 import { BellOff, CheckCheck, ChevronLeft, ChevronRight } from 'lucide-react';
 import { parseAsBoolean, parseAsInteger, useQueryStates } from 'nuqs';
 import { toast } from 'sonner';
+import { errorText } from '@/lib/api/errors';
 import { ErrorState } from '@/components/feedback/error-state';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { PageHeader } from '@/components/common/page-header';
@@ -37,7 +38,7 @@ export function NotificationsList() {
             onClick={() =>
               markAll.mutate(undefined, {
                 onSuccess: (r) => toast.success(r.updated === 1 ? '1 notification marked as read' : `${r.updated} notifications marked as read`),
-                onError: (e) => toast.error(e.message),
+                onError: (e) => toast.error(errorText(e)),
               })
             }
           >

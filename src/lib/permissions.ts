@@ -10,6 +10,7 @@ export type Permission =
   | 'student:block'
   | 'student:verify_document'
   | 'catalog:manage'
+  | 'course:manage'
   | 'admission:read'
   | 'admission:manage'
   | 'payment:read'

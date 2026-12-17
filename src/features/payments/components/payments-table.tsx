@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { errorText } from '@/lib/api/errors';
 import { Can } from '@/components/common/can';
 import { StatCard } from '@/components/common/stat-card';
 import { DataTable } from '@/components/data-table/data-table';
@@ -157,7 +158,7 @@ export function PaymentsTable() {
                     onClick={() =>
                       reconcile.mutate(undefined, {
                         onSuccess: (r) => toast.success(`Checked ${r.checked} payment(s): ${r.settled} settled, ${r.closed} closed`),
-                        onError: (e) => toast.error(e.message),
+                        onError: (e) => toast.error(errorText(e)),
                       })
                     }
                   >
@@ -170,7 +171,7 @@ export function PaymentsTable() {
                   onClick={() =>
                     exporter.mutate(filters, {
                       onSuccess: () => toast.success('Export downloaded (up to 5,000 rows)'),
-                      onError: (e) => toast.error(e.message || 'Export failed'),
+                      onError: (e) => toast.error(errorText(e) || 'Export failed'),
                     })
                   }
                 >

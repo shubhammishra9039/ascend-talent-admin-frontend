@@ -3,6 +3,7 @@
 import { Laptop, LogOut, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { errorText } from '@/lib/api/errors';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { ErrorState } from '@/components/feedback/error-state';
 import { Badge } from '@/components/ui/badge';
@@ -76,7 +77,7 @@ export function SessionsCard() {
                       onClick={() =>
                         endSession.mutate(s.id, {
                           onSuccess: () => toast.success('Session ended'),
-                          onError: (e) => toast.error(e.message),
+                          onError: (e) => toast.error(errorText(e)),
                         })
                       }
                     >

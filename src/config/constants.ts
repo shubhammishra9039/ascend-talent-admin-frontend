@@ -68,5 +68,24 @@ export type PaymentPlan = (typeof PAYMENT_PLANS)[number];
 export const UPLOAD_RULES = {
   catalog_image: { mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], maxSize: 2 * 1024 * 1024 },
   catalog_brochure: { mimeTypes: ['application/pdf'], maxSize: 10 * 1024 * 1024 },
+  lesson_video: { mimeTypes: ['video/mp4', 'video/webm'], maxSize: 500 * 1024 * 1024 },
+  lesson_attachment: { mimeTypes: ['application/pdf'], maxSize: 20 * 1024 * 1024 },
 } as const;
+
+// ── LMS (backend/src/modules/lms/lms.model.ts, assessments/assessment.model.ts) ──
+export const COURSE_STATUSES = ['draft', 'published', 'archived'] as const;
+export type CourseStatus = (typeof COURSE_STATUSES)[number];
+export const COURSE_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
+export const COURSE_LANGUAGES = ['en', 'hi', 'both'] as const;
+export const LESSON_TYPES = ['video', 'article', 'pdf', 'quiz'] as const;
+export type LessonType = (typeof LESSON_TYPES)[number];
+export const VIDEO_SOURCES = ['upload', 'youtube', 'vimeo', 'url'] as const;
+export type VideoSource = (typeof VIDEO_SOURCES)[number];
+export const LESSON_STATUSES = ['draft', 'published'] as const;
+export const ENROLLMENT_STATUSES = ['active', 'completed', 'cancelled'] as const;
+export type EnrollmentStatus = (typeof ENROLLMENT_STATUSES)[number];
+export const ASSESSMENT_TYPES = ['quiz', 'exam'] as const;
+export const ASSESSMENT_STATUSES = ['draft', 'published'] as const;
+export const QUESTION_TYPES = ['single', 'multiple', 'true_false'] as const;
+export type QuestionType = (typeof QUESTION_TYPES)[number];
 export type UploadPurpose = keyof typeof UPLOAD_RULES;

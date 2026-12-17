@@ -50,3 +50,13 @@ export function fieldErrors(error: ApiError): Record<string, string> {
   }
   return result;
 }
+
+/**
+ * Text for a toast. Validation errors carry the real reason in `details`
+ * (e.g. "Publish at least one lesson before publishing the course"), not in the generic message.
+ */
+export function errorText(error: unknown): string {
+  const e = error instanceof ApiError ? error : toApiError(error);
+  const reasons = e.code === 'VALIDATION_ERROR' ? e.details.map((d) => d.message).filter(Boolean) : [];
+  return reasons.length ? reasons.join('. ') : e.message;
+}

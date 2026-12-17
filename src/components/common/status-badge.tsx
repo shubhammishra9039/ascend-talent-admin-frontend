@@ -31,6 +31,9 @@ const TONES: Record<string, Tone> = {
   refunded: 'warning',
   partially_refunded: 'warning',
   succeeded: 'success',
+  completed: 'success',
+  in_progress: 'info',
+  expired: 'neutral',
 };
 
 const TONE_CLASSES: Record<Tone, string> = {

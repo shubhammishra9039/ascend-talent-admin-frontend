@@ -34,3 +34,12 @@ describe('toApiError', () => {
     expect(err.code).toBe('NETWORK_ERROR');
   });
 });
+
+describe('errorText', () => {
+  it('uses the validation details instead of the generic message', async () => {
+    const { ApiError: E, errorText } = await import('@/lib/api/errors');
+    const e = new E('VALIDATION_ERROR', 'Validation failed', 400, [{ field: 'body.status', message: 'Publish at least one lesson first' }]);
+    expect(errorText(e)).toBe('Publish at least one lesson first');
+    expect(errorText(new E('IN_USE', 'Archive it instead', 409))).toBe('Archive it instead');
+  });
+});

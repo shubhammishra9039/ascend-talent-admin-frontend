@@ -1,6 +1,6 @@
 # Ascend Talent — Admin Panel (Frontend) Plan
 
-> Status: **v1.3 — Phase A mostly done, Phase B done, Phase C payments done** · Updated: 2026-12-17 · Scope: Admin web panel (`/admin frontend`)
+> Status: **v1.4 — Phase A mostly done, Phases B and C done** · Updated: 2026-12-17 · Scope: Admin web panel (`/admin frontend`)
 >
 > This document is the single source of truth for the admin panel. It is written against the real
 > backend contract in `../backend/BACKEND_PLAN.md` (API `/api/v1`). When the two disagree, the backend
@@ -662,7 +662,7 @@ feature works end-to-end (mobile app + admin panel) when its backend phase close
 |---|---|---|---|---|
 | **A** | 1–2 | Setup, design system, auth, layout, students, documents, notifications | Phase 2 ✅ | 🟡 **Mostly done** (2026-12-16) |
 | **B** | 3–4 | Degrees, programs, admissions | Phase 3 ✅ | ✅ **Done** (2026-12-17) |
-| **C** | 5–7 | LMS management, payments | Phase 4 (payments ✅, LMS ⬜) | 🟡 **Payments done** (2026-12-17); LMS waits for the backend |
+| **C** | 5–7 | LMS management, payments | Phase 4 ✅ | ✅ **Done** (2026-12-17; LMS on branch `phase-c-lms`) |
 | **D** | 8 | Jobs & placements | Phase 6 | ⬜ |
 | **E** | 9–10 | Dashboard, reports, CMS, broadcast, settings, audit logs, (staff & roles) | Phase 7 | ⬜ |
 | **F** | 11–12 | Hardening, tests, performance, deployment | Phase 8 | ⬜ |
@@ -733,20 +733,27 @@ Not yet tested: the admission detail with a real application (the DB has none), 
 
 ---
 
-### Phase C — LMS & Payments 🟡
+### Phase C — LMS & Payments ✅
 
-- [ ] Courses list + editor (Details, Curriculum with drag-and-drop, Assessments quiz builder, Learners) — **no LMS API in the backend yet**
-- [ ] Lesson editor sheet: video upload / URL, rich text (Tiptap), attachments, preview toggle — waits for the LMS API
-- [ ] Manual enrolment — waits for the LMS API
+- [x] Courses list (status tabs, search) + editor tabs: Details, Curriculum, Quizzes, Learners; publish / unpublish / archive / delete
+- [x] Curriculum: add / rename / delete sections, reorder sections and lessons with up / down buttons (no drag-and-drop library)
+- [x] Lesson editor side sheet: video (upload / YouTube / Vimeo / URL), article (Markdown text, as the backend stores it), PDF, quiz; attachments, duration, free preview, publish — with the backend's publish rules checked before saving
+- [x] Quiz builder: settings (kind, linked quiz lesson, pass mark, time limit, max attempts, shuffle), questions (single / multiple / true-false, marks, explanation), publish, delete, attempts list
+- [x] Learners tab: progress, status, source; manual enrolment (student search), remove access, certificate download
+- [ ] Student detail → Courses tab — needs a backend endpoint listing one student's enrollments
 - [x] Payments list (collected / refunded / net totals, filters in URL, search, CSV export, reconcile), detail with transaction ledger, gateway ids (copy), receipt download
 - [x] Offline verification queue (quick filter + home count, proof preview, approve / reject with reason)
 - [x] Refund dialog (full / partial, max = refundable), payment link creation from the admission page (installment / full, copy link)
 - [x] Student detail → Payments tab; real-time `payment:offline_submitted` / `payment:updated`
-- [ ] Student detail → Courses tab — waits for the LMS API
 
 Payments go through **Stripe** in the backend (mock gateway in development), not Razorpay.
 
-**Verified 2026-12-17:** typecheck, lint, build and unit tests pass; payments list / filters / totals / export / reconcile /
+**LMS verified 2026-12-17:** course create / update / publish rules, sections (add, rename, reorder, delete guard), lessons
+(create, publish rules, move section, reorder), quiz create / update keeping ids / publish / attempts, learners, enrolment
+validation and cleanup replayed against the running backend — all pass. Not yet tested: manual enrolment with a real
+student (the DB has none), video / PDF uploads to real S3, clicking through in a browser.
+
+**Payments verified 2026-12-17:** typecheck, lint, build and unit tests pass; payments list / filters / totals / export / reconcile /
 validation and 404 paths replayed against the running backend — all pass. Not yet tested with real payments (the DB has
 none): detail, ledger, offline approve / reject, refund, receipt and payment links.
 

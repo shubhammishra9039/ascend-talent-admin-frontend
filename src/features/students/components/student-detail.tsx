@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { errorText } from '@/lib/api/errors';
 import { Can } from '@/components/common/can';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { ReasonDialog } from '@/components/common/reason-dialog';
@@ -57,7 +58,7 @@ export function StudentDetailView({ id }: { id: string }) {
           toast.success(next ? `${name} has been blocked` : `${name} has been unblocked`);
           setDialog(null);
         },
-        onError: (e) => toast.error(e.message),
+        onError: (e) => toast.error(errorText(e)),
       },
     );
 

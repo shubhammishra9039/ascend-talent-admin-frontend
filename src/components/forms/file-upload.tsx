@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { UPLOAD_RULES, type UploadPurpose } from '@/config/constants';
-import { filesApi } from '@/features/files/api';
+import { filesApi, useFileUrl } from '@/features/files/api';
 import { cn } from '@/lib/utils';
 
 /**
@@ -29,7 +29,7 @@ export function FileUpload({
   const [progress, setProgress] = useState<number | null>(null);
   const [local, setLocal] = useState<{ id: string; name: string; url: string | null } | null>(null);
   const rules = UPLOAD_RULES[purpose];
-  const isImage = purpose === 'catalog_image';
+  const isImage = rules.mimeTypes.every((m) => m.startsWith('image/'));
 
   const pick = async (file: File) => {
     setProgress(0);
@@ -45,7 +45,13 @@ export function FileUpload({
     }
   };
 
-  const current = value ? (local?.id === value ? local : { id: value, name: 'Current file', url: previewUrl ?? null }) : null;
+  // Without a preview URL from the parent (e.g. lesson files), look the file up to show its name and a link.
+  const lookup = useFileUrl(value && local?.id !== value && previewUrl === undefined ? value : null);
+  const current = value
+    ? local?.id === value
+      ? local
+      : { id: value, name: lookup.data?.file.fileName ?? 'Current file', url: previewUrl ?? lookup.data?.url ?? null }
+    : null;
 
   return (
     <div className="space-y-2">
