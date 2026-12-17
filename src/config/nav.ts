@@ -1,4 +1,4 @@
-import { Bell, BookOpen, FileStack, GraduationCap, LayoutDashboard, Users, type LucideIcon } from 'lucide-react';
+import { Bell, BookOpen, FileStack, GraduationCap, LayoutDashboard, Users, Wallet, type LucideIcon } from 'lucide-react';
 import type { Permission } from '@/lib/permissions';
 
 export interface NavItem {
@@ -33,5 +33,6 @@ export const NAV: NavGroup[] = [
       { label: 'Programs', href: '/programs', icon: BookOpen, permission: 'catalog:manage' },
     ],
   },
+  { label: 'Finance', items: [{ label: 'Payments', href: '/payments', icon: Wallet, permission: 'payment:read' }] },
   { label: 'System', items: [{ label: 'Notifications', href: '/notifications', icon: Bell }] },
 ];

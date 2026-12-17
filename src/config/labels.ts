@@ -24,6 +24,7 @@ export const STATUS_LABELS: Record<string, string> = {
   partial: 'Partly paid',
   refunded: 'Refunded',
   partially_refunded: 'Partly refunded',
+  succeeded: 'Succeeded',
   created: 'Awaiting payment',
   cancelled: 'Cancelled',
 };
@@ -122,6 +123,13 @@ export const PAYMENT_CHANNEL_LABELS: Record<string, string> = {
 
 export const PAYMENT_PURPOSE_LABELS: Record<string, string> = {
   admission_fee: 'Admission fee',
+  course_purchase: 'Course purchase',
+};
+
+export const TRANSACTION_TYPE_LABELS: Record<string, string> = {
+  charge: 'Payment',
+  refund: 'Refund',
+  adjustment: 'Adjustment',
 };
 
 export const PAYMENT_PLAN_LABELS: Record<string, string> = {

@@ -30,6 +30,7 @@ const TONES: Record<string, Tone> = {
   created: 'info',
   refunded: 'warning',
   partially_refunded: 'warning',
+  succeeded: 'success',
 };
 
 const TONE_CLASSES: Record<Tone, string> = {

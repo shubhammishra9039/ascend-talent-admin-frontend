@@ -1,6 +1,6 @@
 # Ascend Talent — Admin Panel (Frontend) Plan
 
-> Status: **v1.2 — Phase A mostly done, Phase B done** · Updated: 2026-12-17 · Scope: Admin web panel (`/admin frontend`)
+> Status: **v1.3 — Phase A mostly done, Phase B done, Phase C payments done** · Updated: 2026-12-17 · Scope: Admin web panel (`/admin frontend`)
 >
 > This document is the single source of truth for the admin panel. It is written against the real
 > backend contract in `../backend/BACKEND_PLAN.md` (API `/api/v1`). When the two disagree, the backend
@@ -662,7 +662,7 @@ feature works end-to-end (mobile app + admin panel) when its backend phase close
 |---|---|---|---|---|
 | **A** | 1–2 | Setup, design system, auth, layout, students, documents, notifications | Phase 2 ✅ | 🟡 **Mostly done** (2026-12-16) |
 | **B** | 3–4 | Degrees, programs, admissions | Phase 3 ✅ | ✅ **Done** (2026-12-17) |
-| **C** | 5–7 | LMS management, payments | Phase 4 | ⬜ |
+| **C** | 5–7 | LMS management, payments | Phase 4 (payments ✅, LMS ⬜) | 🟡 **Payments done** (2026-12-17); LMS waits for the backend |
 | **D** | 8 | Jobs & placements | Phase 6 | ⬜ |
 | **E** | 9–10 | Dashboard, reports, CMS, broadcast, settings, audit logs, (staff & roles) | Phase 7 | ⬜ |
 | **F** | 11–12 | Hardening, tests, performance, deployment | Phase 8 | ⬜ |
@@ -733,15 +733,22 @@ Not yet tested: the admission detail with a real application (the DB has none), 
 
 ---
 
-### Phase C — LMS & Payments ⬜
+### Phase C — LMS & Payments 🟡
 
-- [ ] Courses list + editor (Details, Curriculum with drag-and-drop, Assessments quiz builder, Learners)
-- [ ] Lesson editor sheet: video upload / URL, rich text (Tiptap), attachments, preview toggle
-- [ ] Manual enrolment
-- [ ] Payments list (totals, filters, export), detail with transaction ledger, receipt download
-- [ ] Offline verification queue (proof preview, approve / reject)
-- [ ] Refund dialog (full / partial), payment link creation
-- [ ] Student detail → Payments + Courses tabs; real-time `admin:payment:offline`
+- [ ] Courses list + editor (Details, Curriculum with drag-and-drop, Assessments quiz builder, Learners) — **no LMS API in the backend yet**
+- [ ] Lesson editor sheet: video upload / URL, rich text (Tiptap), attachments, preview toggle — waits for the LMS API
+- [ ] Manual enrolment — waits for the LMS API
+- [x] Payments list (collected / refunded / net totals, filters in URL, search, CSV export, reconcile), detail with transaction ledger, gateway ids (copy), receipt download
+- [x] Offline verification queue (quick filter + home count, proof preview, approve / reject with reason)
+- [x] Refund dialog (full / partial, max = refundable), payment link creation from the admission page (installment / full, copy link)
+- [x] Student detail → Payments tab; real-time `payment:offline_submitted` / `payment:updated`
+- [ ] Student detail → Courses tab — waits for the LMS API
+
+Payments go through **Stripe** in the backend (mock gateway in development), not Razorpay.
+
+**Verified 2026-12-17:** typecheck, lint, build and unit tests pass; payments list / filters / totals / export / reconcile /
+validation and 404 paths replayed against the running backend — all pass. Not yet tested with real payments (the DB has
+none): detail, ledger, offline approve / reject, refund, receipt and payment links.
 
 **Exit criteria:** Admin builds a course with a quiz; an offline payment proof from the app is verified in the
 panel; a refund in Razorpay test mode shows up in the ledger.

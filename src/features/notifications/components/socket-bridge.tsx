@@ -31,6 +31,16 @@ export function SocketBridge() {
       void qc.invalidateQueries({ queryKey: qk.admissions.lists });
       void qc.invalidateQueries({ queryKey: qk.admissions.detail(e.id) });
     });
+    socket.on('payment:offline_submitted', (e: { paymentNo: string }) => {
+      void qc.invalidateQueries({ queryKey: qk.payments.lists });
+      toast.info(`Offline payment proof ${e.paymentNo} to verify`);
+    });
+    socket.on('payment:updated', (e: { id: string }) => {
+      void qc.invalidateQueries({ queryKey: qk.payments.lists });
+      void qc.invalidateQueries({ queryKey: qk.payments.detail(e.id) });
+      // A settled payment changes the application's payment status (and may enrol the student).
+      void qc.invalidateQueries({ queryKey: qk.admissions.all });
+    });
 
     // An expired access token is rejected at the handshake: refresh once, then reconnect with the new token.
     let retriedAuth = false;

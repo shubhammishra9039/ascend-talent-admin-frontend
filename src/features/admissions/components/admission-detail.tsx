@@ -27,6 +27,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { AdmissionStatus, DocumentType } from '@/config/constants';
 import { ACTOR_LABELS, DOCUMENT_TYPE_LABELS, label, STATUS_LABELS } from '@/config/labels';
+import { AdmissionPaymentsCard } from '@/features/payments/components/admission-payments-card';
 import { ActivityTab } from '@/features/students/components/activity-tab';
 import { DocumentsTab } from '@/features/students/components/documents-tab';
 import { ApiError } from '@/lib/api/errors';
@@ -42,7 +43,7 @@ type Dialog = 'request' | 'approve' | 'reject' | 'enroll' | null;
 const REVIEWABLE: AdmissionStatus[] = ['submitted', 'under_review'];
 const ASSIGNABLE: AdmissionStatus[] = ['submitted', 'under_review', 'documents_required'];
 
-export function AdmissionDetailView({ id, paymentsSlot }: { id: string; paymentsSlot?: (a: AdmissionDetail) => React.ReactNode }) {
+export function AdmissionDetailView({ id }: { id: string }) {
   const query = useAdmission(id);
   const action = useAdmissionAction(id);
   const me = useAuthStore((s) => s.user);
@@ -225,7 +226,7 @@ export function AdmissionDetailView({ id, paymentsSlot }: { id: string; payments
         <div className="space-y-4">
           <StudentCard admission={a} />
           <FeesCard admission={a} />
-          {paymentsSlot?.(a)}
+          <AdmissionPaymentsCard admission={a} />
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Reviewer</CardTitle>

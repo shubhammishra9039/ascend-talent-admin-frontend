@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, FileClock, FileStack, Users } from 'lucide-react';
+import { Bell, FileCheck2, FileClock, FileStack, Users } from 'lucide-react';
 import Link from 'next/link';
 import { StatCard } from '@/components/common/stat-card';
 import { StatusBadge } from '@/components/common/status-badge';
@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAdmissions } from '@/features/admissions/hooks';
 import { useUnreadCount } from '@/features/notifications/hooks';
+import { usePayments } from '@/features/payments/hooks';
 import { useStudents } from '@/features/students/hooks';
 import { formatNumber, formatRelative } from '@/lib/format';
 import { useAuthStore } from '@/stores/auth-store';
@@ -26,6 +27,7 @@ export function HomeOverview() {
   const pending = useStudents({ page: 1, limit: 1, verificationStatus: 'pending' });
   const newApplications = useAdmissions({ page: 1, limit: 1, status: 'submitted' });
   const unread = useUnreadCount();
+  const offlineProofs = usePayments({ page: 1, limit: 1, channel: 'offline', status: 'pending' });
   const awaiting = useStudents({ page: 1, limit: 6, verificationStatus: 'pending', sort: 'oldest' });
   const recent = useStudents({ page: 1, limit: 6, sort: 'newest' });
 
@@ -38,7 +40,7 @@ export function HomeOverview() {
         <p className="text-muted-foreground text-sm">Here&apos;s what needs your attention today.</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard label="Total students" value={n(total.data?.meta.total)} icon={Users} href="/students" loading={total.isLoading} />
         <StatCard
           label="Awaiting verification"
@@ -55,6 +57,14 @@ export function HomeOverview() {
           tone="warning"
           href="/admissions?status=submitted&sort=oldest"
           loading={newApplications.isLoading}
+        />
+        <StatCard
+          label="Offline proofs to verify"
+          value={n(offlineProofs.data?.meta.total)}
+          icon={FileCheck2}
+          tone="warning"
+          href="/payments?channel=offline&status=pending"
+          loading={offlineProofs.isLoading}
         />
         <StatCard label="Unread notifications" value={n(unread.data)} icon={Bell} href="/notifications" loading={unread.isLoading} />
       </div>

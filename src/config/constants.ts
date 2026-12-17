@@ -59,6 +59,8 @@ export const PAYMENT_STATUSES = ['created', 'pending', 'paid', 'failed', 'refund
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 export const PAYMENT_CHANNELS = ['in_app', 'payment_link', 'offline'] as const;
 export type PaymentChannel = (typeof PAYMENT_CHANNELS)[number];
+export const PAYMENT_PURPOSES = ['admission_fee', 'course_purchase'] as const;
+export type PaymentPurpose = (typeof PAYMENT_PURPOSES)[number];
 export const PAYMENT_PLANS = ['installment', 'full'] as const;
 export type PaymentPlan = (typeof PAYMENT_PLANS)[number];
 
