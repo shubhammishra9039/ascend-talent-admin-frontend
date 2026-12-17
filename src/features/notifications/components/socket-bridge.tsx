@@ -22,10 +22,15 @@ export function SocketBridge() {
       void qc.invalidateQueries({ queryKey: qk.notifications.all });
       toast.info(n.title.en, { description: n.body.en });
     });
-    // Planned admin events (backend Phase 3+). Harmless until the server emits them.
-    socket.on('admin:admission:new', () => void qc.invalidateQueries({ queryKey: ['admissions'] }));
-    socket.on('admin:payment:offline', () => void qc.invalidateQueries({ queryKey: ['payments'] }));
-    socket.on('document:status', () => void qc.invalidateQueries({ queryKey: qk.students.all }));
+    // Admin-room events. They carry ids only; the lists and the open detail refetch.
+    socket.on('admission:submitted', (e: { applicationNo: string }) => {
+      void qc.invalidateQueries({ queryKey: qk.admissions.lists });
+      toast.info(`New application ${e.applicationNo}`);
+    });
+    socket.on('admission:updated', (e: { id: string }) => {
+      void qc.invalidateQueries({ queryKey: qk.admissions.lists });
+      void qc.invalidateQueries({ queryKey: qk.admissions.detail(e.id) });
+    });
 
     // An expired access token is rejected at the handshake: refresh once, then reconnect with the new token.
     let retriedAuth = false;

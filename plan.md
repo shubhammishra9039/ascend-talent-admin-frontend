@@ -1,6 +1,6 @@
 # Ascend Talent — Admin Panel (Frontend) Plan
 
-> Status: **v1.1 — Phase A mostly done** · Updated: 2026-12-16 · Scope: Admin web panel (`/admin frontend`)
+> Status: **v1.2 — Phase A mostly done, Phase B done** · Updated: 2026-12-17 · Scope: Admin web panel (`/admin frontend`)
 >
 > This document is the single source of truth for the admin panel. It is written against the real
 > backend contract in `../backend/BACKEND_PLAN.md` (API `/api/v1`). When the two disagree, the backend
@@ -661,7 +661,7 @@ feature works end-to-end (mobile app + admin panel) when its backend phase close
 | Phase | Weeks | Scope | Depends on backend | Status |
 |---|---|---|---|---|
 | **A** | 1–2 | Setup, design system, auth, layout, students, documents, notifications | Phase 2 ✅ | 🟡 **Mostly done** (2026-12-16) |
-| **B** | 3–4 | Degrees, programs, admissions | Phase 3 | ⬜ |
+| **B** | 3–4 | Degrees, programs, admissions | Phase 3 ✅ | ✅ **Done** (2026-12-17) |
 | **C** | 5–7 | LMS management, payments | Phase 4 | ⬜ |
 | **D** | 8 | Jobs & placements | Phase 6 | ⬜ |
 | **E** | 9–10 | Dashboard, reports, CMS, broadcast, settings, audit logs, (staff & roles) | Phase 7 | ⬜ |
@@ -686,7 +686,8 @@ feature works end-to-end (mobile app + admin panel) when its backend phase close
 - [x] AppShell: sidebar (collapsible, grouped, mobile sheet), topbar, user menu
 - [x] DataTable kit (server-side, column toggle, density), StatusBadge, PageHeader, EmptyState, ErrorState, skeletons, ConfirmDialog, ReasonDialog, StatCard
 - [x] DocumentViewer (image / PDF via signed URL)
-- [ ] Breadcrumbs, command palette, FileUpload (first needed for degree media in Phase B)
+- [x] FileUpload (presign → PUT → complete, built in Phase B)
+- [ ] Breadcrumbs, command palette
 
 **Auth**
 - [x] Login, forgot password, reset password
@@ -710,15 +711,23 @@ Works in light/dark; tests and E2E pass.
 
 ---
 
-### Phase B — Catalog & Admissions ⬜
+### Phase B — Catalog & Admissions ✅
 
-- [ ] Degrees: list, create / edit form (all sections), publish / archive, delete (with backend guard message)
-- [ ] Programs: same pattern + type, batches, linked courses
-- [ ] Shared: `MoneyInput`, repeatable field arrays (curriculum, intakes, batches), slug field
-- [ ] Admissions: status tabs with counts, filters, detail page, status timeline
-- [ ] Actions: assign, request documents, approve, reject (reason) — only valid transitions shown
-- [ ] CSV export, real-time `admin:admission:new`
-- [ ] Student detail → Admissions tab
+- [x] Degrees: list (status tabs, search), create / edit form (all sections), publish / unpublish / archive, delete (backend guard message shown)
+- [x] Programs: same pattern + type, category, skills, placement assistance, linked degree
+- [ ] Programs: batches, linked courses — **not in the backend yet**
+- [x] Shared: `MoneyInput`, `NumberInput`, `TagsInput`, `FileUpload`, repeatable field arrays (highlights, intakes, curriculum), slug field
+- [x] Admissions: status / type / reviewer / date-range filters, search, sort, detail page, status timeline, admin activity
+- [ ] Status tabs **with counts** — needs a counts endpoint; a status filter is used instead
+- [x] Actions: assign to me / unassign, request documents, approve, reject (reason), mark enrolled — only valid transitions shown; 409 → toast + refetch
+- [ ] Assign to another admin — needs an admin-list endpoint; only "assign to me" for now
+- [x] CSV export, real-time `admission:submitted` / `admission:updated`
+- [x] Student detail → Applications tab; home page "New applications" count
+
+**Verified 2026-12-17:** typecheck, lint, build and 21 unit tests pass; catalog create / update / validation errors / list /
+publish / archive / delete and admissions list / filters / export / 404 replayed against the running backend — all pass.
+Not yet tested: the admission detail with a real application (the DB has none), uploads to real S3 (bucket CORS must allow
+`PUT` from the panel origin), clicking through in a browser.
 
 **Exit criteria:** Student applies from the app → it appears live in the panel → admin approves → student gets the notification instantly.
 

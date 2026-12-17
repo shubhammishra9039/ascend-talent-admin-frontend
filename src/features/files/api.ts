@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { apiGet } from '@/lib/api/client';
+import axios from 'axios';
+import { apiGet, apiPost } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/errors';
 import { qk } from '@/lib/api/query-keys';
+import { UPLOAD_RULES, type UploadPurpose } from '@/config/constants';
 
 export interface FileInfo {
   id: string;
@@ -11,8 +14,35 @@ export interface FileInfo {
   status: string;
 }
 
+interface PresignResponse {
+  file: FileInfo;
+  upload: { url: string; method: 'PUT'; headers: Record<string, string>; expiresIn: number };
+}
+
 export const filesApi = {
   downloadUrl: (fileId: string) => apiGet<{ url: string; file: FileInfo }>(`/files/${fileId}/url`),
+
+  /** presign → PUT the bytes straight to storage → confirm. Large files never pass through the API process. */
+  async upload(file: File, purpose: UploadPurpose, onProgress?: (percent: number) => void): Promise<FileInfo> {
+    const rules = UPLOAD_RULES[purpose];
+    if (!(rules.mimeTypes as readonly string[]).includes(file.type)) {
+      throw new ApiError('VALIDATION_ERROR', `Allowed file types: ${rules.mimeTypes.map((m) => m.split('/')[1]).join(', ')}`, 422);
+    }
+    if (file.size > rules.maxSize) {
+      throw new ApiError('VALIDATION_ERROR', `The file must be at most ${rules.maxSize / 1024 / 1024} MB`, 422);
+    }
+    const { file: info, upload } = await apiPost<PresignResponse>('/files/presign', {
+      fileName: file.name,
+      mimeType: file.type,
+      size: file.size,
+      purpose,
+    });
+    await axios.put(upload.url, file, {
+      headers: upload.headers,
+      onUploadProgress: (e) => e.total && onProgress?.(Math.round((e.loaded / e.total) * 100)),
+    });
+    return apiPost<FileInfo>(`/files/${info.id}/complete`);
+  },
 };
 
 /** Short-lived signed URL: never cached past a few minutes and not refetched in the background. */

@@ -2,7 +2,7 @@ import { History } from 'lucide-react';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { Card, CardContent } from '@/components/ui/card';
 import { DOCUMENT_TYPE_LABELS, label } from '@/config/labels';
-import { formatDateTime } from '@/lib/format';
+import { formatDateTime, humanize } from '@/lib/format';
 import type { AuditEntry } from '../types';
 
 function describe(entry: AuditEntry): string {
@@ -17,8 +17,26 @@ function describe(entry: AuditEntry): string {
       return `${doc} verified`;
     case 'document.reject':
       return `${doc} rejected`;
+    case 'admission.assign':
+      return entry.after?.assignedTo ? 'Reviewer assigned' : 'Reviewer removed';
+    case 'admission.documents_required':
+      return 'Documents requested';
+    case 'admission.approved':
+      return 'Application approved';
+    case 'admission.rejected':
+      return 'Application rejected';
+    case 'admission.enrolled':
+      return 'Student enrolled';
+    case 'payment.link':
+      return 'Payment link created';
+    case 'payment.offline_approve':
+      return 'Offline payment approved';
+    case 'payment.offline_reject':
+      return 'Offline payment rejected';
+    case 'payment.refund':
+      return 'Refund issued';
     default:
-      return entry.action;
+      return humanize(entry.action.replace(/\./g, ' '));
   }
 }
 

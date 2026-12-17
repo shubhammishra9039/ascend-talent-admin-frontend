@@ -17,7 +17,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 
-/** Confirmation that needs a written reason (reject, block). Max 500 chars, like the backend. */
+/** Confirmation that needs a written reason or note (reject, block, approve). Max length follows the backend endpoint. */
 export function ReasonDialog({
   open,
   onOpenChange,
@@ -25,8 +25,12 @@ export function ReasonDialog({
   description,
   confirmLabel,
   required = true,
+  maxLength = 500,
+  fieldLabel = 'Reason',
+  destructive = true,
   pending,
   onSubmit,
+  children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -34,13 +38,18 @@ export function ReasonDialog({
   description?: string;
   confirmLabel: string;
   required?: boolean;
+  maxLength?: number;
+  fieldLabel?: string;
+  destructive?: boolean;
   pending?: boolean;
   onSubmit: (reason: string) => void;
+  /** Extra content shown above the text field. */
+  children?: React.ReactNode;
 }) {
   const schema = z.object({
     reason: required
-      ? z.string().trim().min(3, 'Please write at least 3 characters').max(500, 'Keep it under 500 characters')
-      : z.string().trim().max(500, 'Keep it under 500 characters'),
+      ? z.string().trim().min(3, 'Please write at least 3 characters').max(maxLength, `Keep it under ${maxLength} characters`)
+      : z.string().trim().max(maxLength, `Keep it under ${maxLength} characters`),
   });
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { reason: '' } });
 
@@ -57,17 +66,18 @@ export function ReasonDialog({
               <DialogTitle>{title}</DialogTitle>
               {description && <DialogDescription>{description}</DialogDescription>}
             </DialogHeader>
+            {children}
             <FormField
               control={form.control}
               name="reason"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    Reason
+                    {fieldLabel}
                     {!required && <span className="text-muted-foreground font-normal"> (optional)</span>}
                   </FormLabel>
                   <FormControl>
-                    <Textarea rows={4} maxLength={500} autoFocus {...field} />
+                    <Textarea rows={4} maxLength={maxLength} autoFocus {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -77,7 +87,7 @@ export function ReasonDialog({
               <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="destructive" disabled={pending}>
+              <Button type="submit" variant={destructive ? 'destructive' : 'default'} disabled={pending}>
                 {pending && <Loader2 className="animate-spin" />}
                 {confirmLabel}
               </Button>

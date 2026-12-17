@@ -16,6 +16,16 @@ export const STATUS_LABELS: Record<string, string> = {
   blocked: 'Blocked',
   rejected: 'Rejected',
   failed: 'Failed',
+  published: 'Published',
+  archived: 'Archived',
+  enrolled: 'Enrolled',
+  withdrawn: 'Withdrawn',
+  unpaid: 'Unpaid',
+  partial: 'Partly paid',
+  refunded: 'Refunded',
+  partially_refunded: 'Partly refunded',
+  created: 'Awaiting payment',
+  cancelled: 'Cancelled',
 };
 
 export const DOCUMENT_TYPE_LABELS: Record<string, string> = {
@@ -81,3 +91,56 @@ export function label(map: Record<string, string>, value: string | null | undefi
   if (!value) return '';
   return map[value] ?? humanize(value);
 }
+
+export const STUDY_MODE_LABELS: Record<string, string> = {
+  online: 'Online',
+  offline: 'On campus',
+  hybrid: 'Hybrid',
+  distance: 'Distance',
+};
+
+export const DEGREE_LEVEL_LABELS: Record<string, string> = {
+  certificate: 'Certificate',
+  diploma: 'Diploma',
+  ug: 'Undergraduate',
+  pg: 'Postgraduate',
+  doctorate: 'Doctorate',
+};
+
+export const PROGRAM_TYPE_LABELS: Record<string, string> = {
+  training: 'Training',
+  certification: 'Certification',
+  career: 'Career program',
+  bootcamp: 'Bootcamp',
+};
+
+export const PAYMENT_CHANNEL_LABELS: Record<string, string> = {
+  in_app: 'In app',
+  payment_link: 'Payment link',
+  offline: 'Offline',
+};
+
+export const PAYMENT_PURPOSE_LABELS: Record<string, string> = {
+  admission_fee: 'Admission fee',
+};
+
+export const PAYMENT_PLAN_LABELS: Record<string, string> = {
+  installment: 'Next installment',
+  full: 'Full amount due',
+};
+
+export const OFFLINE_MODE_LABELS: Record<string, string> = {
+  bank_transfer: 'Bank transfer',
+  upi: 'UPI',
+  cash: 'Cash',
+  cheque: 'Cheque',
+  dd: 'Demand draft',
+};
+
+export const ADMISSION_SORT_LABELS = {
+  newest: 'Newest first',
+  oldest: 'Oldest first',
+  submitted: 'Recently submitted',
+} as const;
+
+export const ACTOR_LABELS: Record<string, string> = { student: 'Student', admin: 'Admin', system: 'System' };

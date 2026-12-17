@@ -9,6 +9,12 @@ export type Permission =
   | 'student:read'
   | 'student:block'
   | 'student:verify_document'
+  | 'catalog:manage'
+  | 'admission:read'
+  | 'admission:manage'
+  | 'payment:read'
+  | 'payment:manage'
+  | 'payment:refund'
   | 'notification:send'
   | 'setting:update';
 

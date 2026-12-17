@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, Bell, FileClock, Users } from 'lucide-react';
+import { Bell, FileClock, FileStack, Users } from 'lucide-react';
 import Link from 'next/link';
 import { StatCard } from '@/components/common/stat-card';
 import { StatusBadge } from '@/components/common/status-badge';
@@ -9,13 +9,14 @@ import { ErrorState } from '@/components/feedback/error-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAdmissions } from '@/features/admissions/hooks';
 import { useUnreadCount } from '@/features/notifications/hooks';
 import { useStudents } from '@/features/students/hooks';
 import { formatNumber, formatRelative } from '@/lib/format';
 import { useAuthStore } from '@/stores/auth-store';
 
 /**
- * Phase A home page: only figures the backend can already give (via list totals).
+ * Home page: only figures the backend can already give (via list totals).
  * Replaced by the full analytics dashboard when /admin/reports/overview exists (Phase E).
  */
 export function HomeOverview() {
@@ -23,7 +24,7 @@ export function HomeOverview() {
 
   const total = useStudents({ page: 1, limit: 1 });
   const pending = useStudents({ page: 1, limit: 1, verificationStatus: 'pending' });
-  const blocked = useStudents({ page: 1, limit: 1, accountStatus: 'blocked' });
+  const newApplications = useAdmissions({ page: 1, limit: 1, status: 'submitted' });
   const unread = useUnreadCount();
   const awaiting = useStudents({ page: 1, limit: 6, verificationStatus: 'pending', sort: 'oldest' });
   const recent = useStudents({ page: 1, limit: 6, sort: 'newest' });
@@ -48,12 +49,12 @@ export function HomeOverview() {
           loading={pending.isLoading}
         />
         <StatCard
-          label="Blocked accounts"
-          value={n(blocked.data?.meta.total)}
-          icon={Ban}
-          tone="danger"
-          href="/students?account=blocked"
-          loading={blocked.isLoading}
+          label="New applications"
+          value={n(newApplications.data?.meta.total)}
+          icon={FileStack}
+          tone="warning"
+          href="/admissions?status=submitted&sort=oldest"
+          loading={newApplications.isLoading}
         />
         <StatCard label="Unread notifications" value={n(unread.data)} icon={Bell} href="/notifications" loading={unread.isLoading} />
       </div>

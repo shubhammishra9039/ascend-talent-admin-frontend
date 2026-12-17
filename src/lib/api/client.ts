@@ -65,6 +65,13 @@ export function setSessionExpiredHandler(handler: () => void) {
 const NO_REFRESH_PATHS = ['/admin/auth/login', '/admin/auth/refresh', '/admin/auth/password'];
 
 http.interceptors.response.use(undefined, async (error) => {
+  if (error?.response?.data instanceof Blob && error.response.data.type.includes('json')) {
+    try {
+      error.response.data = JSON.parse(await error.response.data.text());
+    } catch {
+      /* keep the blob */
+    }
+  }
   const config = error?.config as (InternalAxiosRequestConfig & { _retried?: boolean }) | undefined;
   const status: number | undefined = error?.response?.status;
   const url = config?.url ?? '';
@@ -114,4 +121,19 @@ export async function apiDelete<T>(url: string): Promise<T> {
 function cleanParams(params?: object) {
   if (!params) return undefined;
   return Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+}
+
+/** Downloads a file endpoint (CSV export) with the admin's token and saves it with the server's file name. */
+export async function apiDownload(url: string, params: object | undefined, fallbackName: string) {
+  const res = await http.get<Blob>(url, { params: cleanParams(params), responseType: 'blob', timeout: 60_000 });
+  const disposition = String(res.headers['content-disposition'] ?? '');
+  const name = /filename="?([^";]+)"?/i.exec(disposition)?.[1] ?? fallbackName;
+  const href = URL.createObjectURL(res.data);
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(href);
 }

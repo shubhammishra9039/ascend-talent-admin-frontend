@@ -20,12 +20,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { label, MISSING_PROFILE_LABELS } from '@/config/labels';
 import { formatDate, initials } from '@/lib/format';
 import { useSetStudentBlocked, useStudent } from '../hooks';
+import { StudentAdmissions } from '@/features/admissions/components/student-admissions';
 import { ActivityTab } from './activity-tab';
 import { CompletionBar } from './completion-bar';
 import { DocumentsTab } from './documents-tab';
 import { ProfileTab } from './profile-tab';
 
-const TABS = ['profile', 'documents', 'activity'] as const;
+const TABS = ['profile', 'documents', 'admissions', 'activity'] as const;
 
 export function StudentDetailView({ id }: { id: string }) {
   const query = useStudent(id);
@@ -126,6 +127,7 @@ export function StudentDetailView({ id }: { id: string }) {
               </Badge>
             )}
           </TabsTrigger>
+          <TabsTrigger value="admissions">Applications</TabsTrigger>
           <TabsTrigger value="activity">Admin activity</TabsTrigger>
         </TabsList>
         <TabsContent value="profile" className="mt-4">
@@ -133,6 +135,9 @@ export function StudentDetailView({ id }: { id: string }) {
         </TabsContent>
         <TabsContent value="documents" className="mt-4">
           <DocumentsTab studentId={id} documents={documents} />
+        </TabsContent>
+        <TabsContent value="admissions" className="mt-4">
+          <StudentAdmissions studentId={id} />
         </TabsContent>
         <TabsContent value="activity" className="mt-4">
           <ActivityTab entries={adminActivity} />

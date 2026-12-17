@@ -40,6 +40,8 @@ export function useReviewDocument(studentId: string) {
       // Also on error: a 409 means someone else already reviewed it, so show the fresh state.
       void qc.invalidateQueries({ queryKey: qk.students.detail(studentId) });
       void qc.invalidateQueries({ queryKey: qk.students.lists });
+      // Applications show the same documents.
+      void qc.invalidateQueries({ queryKey: ['admissions', 'detail'] });
     },
   });
 }

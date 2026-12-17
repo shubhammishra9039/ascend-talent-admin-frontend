@@ -28,3 +28,43 @@ export const STUDENT_SORTS = ['newest', 'oldest', 'name', 'completion'] as const
 export type StudentSort = (typeof STUDENT_SORTS)[number];
 
 export const PAGE_SIZES = [10, 20, 50, 100] as const;
+
+// ── Catalog (backend/src/modules/catalog/catalog.model.ts) ──
+export const CATALOG_KINDS = ['degree', 'program'] as const;
+export type CatalogKind = (typeof CATALOG_KINDS)[number];
+export const CATALOG_STATUSES = ['draft', 'published', 'archived'] as const;
+export type CatalogStatus = (typeof CATALOG_STATUSES)[number];
+export const STUDY_MODES = ['online', 'offline', 'hybrid', 'distance'] as const;
+export const DEGREE_LEVELS = ['certificate', 'diploma', 'ug', 'pg', 'doctorate'] as const;
+export const PROGRAM_TYPES = ['training', 'certification', 'career', 'bootcamp'] as const;
+export const MIN_QUALIFICATIONS = ['10th', '12th', 'diploma', 'ug', 'pg'] as const;
+
+// ── Admissions (backend/src/modules/admissions/admission.model.ts) ──
+export const ADMISSION_STATUSES = [
+  'draft',
+  'submitted',
+  'under_review',
+  'documents_required',
+  'approved',
+  'rejected',
+  'enrolled',
+  'withdrawn',
+] as const;
+export type AdmissionStatus = (typeof ADMISSION_STATUSES)[number];
+export const ADMISSION_PAYMENT_STATUSES = ['unpaid', 'partial', 'paid', 'refunded'] as const;
+export const ADMISSION_SORTS = ['newest', 'oldest', 'submitted'] as const;
+
+// ── Payments (backend/src/modules/payments/payment.model.ts) ──
+export const PAYMENT_STATUSES = ['created', 'pending', 'paid', 'failed', 'refunded', 'partially_refunded', 'cancelled'] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+export const PAYMENT_CHANNELS = ['in_app', 'payment_link', 'offline'] as const;
+export type PaymentChannel = (typeof PAYMENT_CHANNELS)[number];
+export const PAYMENT_PLANS = ['installment', 'full'] as const;
+export type PaymentPlan = (typeof PAYMENT_PLANS)[number];
+
+/** Upload limits per purpose (backend/src/modules/files/files.service.ts UPLOAD_RULES). */
+export const UPLOAD_RULES = {
+  catalog_image: { mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], maxSize: 2 * 1024 * 1024 },
+  catalog_brochure: { mimeTypes: ['application/pdf'], maxSize: 10 * 1024 * 1024 },
+} as const;
+export type UploadPurpose = keyof typeof UPLOAD_RULES;

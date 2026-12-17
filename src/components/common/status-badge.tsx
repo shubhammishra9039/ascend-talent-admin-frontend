@@ -20,6 +20,16 @@ const TONES: Record<string, Tone> = {
   blocked: 'danger',
   rejected: 'danger',
   failed: 'danger',
+  published: 'success',
+  enrolled: 'success',
+  archived: 'neutral',
+  withdrawn: 'neutral',
+  cancelled: 'neutral',
+  unpaid: 'neutral',
+  partial: 'info',
+  created: 'info',
+  refunded: 'warning',
+  partially_refunded: 'warning',
 };
 
 const TONE_CLASSES: Record<Tone, string> = {
