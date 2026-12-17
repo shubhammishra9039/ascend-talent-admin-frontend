@@ -36,3 +36,27 @@ export const NAV: NavGroup[] = [
   { label: 'Finance', items: [{ label: 'Payments', href: '/payments', icon: Wallet, permission: 'payment:read' }] },
   { label: 'System', items: [{ label: 'Notifications', href: '/notifications', icon: Bell }] },
 ];
+
+export function isNavActive(pathname: string, href: string) {
+  return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export interface NavMatch {
+  group: string;
+  item: NavItem;
+  /** Path segments after the item's href, e.g. `['new']` or `['<id>']`. */
+  rest: string[];
+}
+
+/** The nav item a path belongs to, for the topbar breadcrumb. */
+export function findNavMatch(pathname: string): NavMatch | null {
+  for (const group of NAV) {
+    for (const item of group.items) {
+      if (isNavActive(pathname, item.href)) {
+        const rest = pathname.slice(item.href.length).split('/').filter(Boolean);
+        return { group: group.label, item, rest };
+      }
+    }
+  }
+  return null;
+}
