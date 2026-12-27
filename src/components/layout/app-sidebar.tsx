@@ -1,8 +1,8 @@
 'use client';
 
-import { GraduationCap } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { BrandMark } from '@/components/common/brand-logo';
 import {
   Sidebar,
   SidebarContent,
@@ -29,31 +29,27 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="h-14 justify-center border-b group-data-[collapsible=icon]:px-2">
+      <SidebarHeader className="border-sidebar-border h-14 justify-center border-b">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild className="hover:bg-transparent active:bg-transparent">
+            <SidebarMenuButton size="lg" asChild className="gap-2.5 hover:bg-transparent active:bg-transparent">
               <Link href="/" onClick={() => isMobile && setOpenMobile(false)}>
-                <div className="from-primary flex aspect-square size-8 items-center justify-center rounded-lg bg-linear-to-br to-blue-400 text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10">
-                  <GraduationCap className="size-4.5" />
-                </div>
-                <div className="grid flex-1 text-left leading-tight">
-                  <span className="truncate text-[15px] font-semibold tracking-tight">Ascend Talent</span>
-                  <span className="text-muted-foreground truncate text-xs">Admin console</span>
-                </div>
+                <BrandMark />
+                <span className="truncate text-base font-semibold tracking-tight">Ascend Talent</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="gap-0 py-2">
+      {/* The bottom fade hints at more items when the list is taller than the screen. */}
+      <SidebarContent className="scrollbar-hidden gap-0 [mask-image:linear-gradient(to_bottom,black_calc(100%-1rem),transparent)] py-3">
         {NAV.map((group) => {
           const items = group.items.filter((item) => !item.permission || can(user, item.permission));
           if (!items.length) return null;
           return (
-            <SidebarGroup key={group.label} className="py-1.5">
-              <SidebarGroupLabel className="text-muted-foreground/80 h-7 text-[11px] font-medium">
+            <SidebarGroup key={group.label} className="py-1">
+              <SidebarGroupLabel className="text-muted-foreground h-7 px-2.5 text-xs font-medium">
                 {group.label}
               </SidebarGroupLabel>
               <SidebarMenu className="gap-0.5">
@@ -65,15 +61,9 @@ export function AppSidebar() {
                         asChild
                         isActive={active}
                         tooltip={item.label}
-                        className="text-sidebar-foreground/75 relative h-9 gap-2.5 px-2.5 transition-colors data-[active=true]:font-medium [&>svg]:size-4.5 data-[active=true]:[&>svg]:text-sidebar-primary"
+                        className="data-[active=true]:bg-sidebar-primary/10 data-[active=true]:text-sidebar-primary [&>svg]:text-muted-foreground data-[active=true]:[&>svg]:text-sidebar-primary h-9 gap-3 rounded-lg px-2.5 transition-colors data-[active=true]:font-semibold [&>svg]:size-4.5"
                       >
-                        <Link href={item.href} onClick={() => isMobile && setOpenMobile(false)}>
-                          {active && (
-                            <span
-                              aria-hidden
-                              className="bg-sidebar-primary absolute top-1.5 bottom-1.5 left-0 w-0.75 rounded-r-full group-data-[collapsible=icon]:hidden"
-                            />
-                          )}
+                        <Link href={item.href} aria-current={active ? 'page' : undefined} onClick={() => isMobile && setOpenMobile(false)}>
                           <item.icon />
                           <span>{item.label}</span>
                         </Link>

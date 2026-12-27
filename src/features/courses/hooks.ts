@@ -1,6 +1,6 @@
 'use client';
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CourseStatus, EnrollmentStatus } from '@/config/constants';
 import { qk } from '@/lib/api/query-keys';
 import { coursesApi } from './api';
@@ -174,5 +174,16 @@ export function useAttempts(id: string, params: { page: number; limit: number })
     queryKey: qk.assessments.attempts(id, params),
     queryFn: () => coursesApi.attempts(id, params),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Total per status (undefined = all) for the filter tabs; only the total is used, so the smallest page is requested. */
+export function useCourseCounts(statuses: (CourseListParams['status'] | undefined)[], filters: Pick<CourseListParams, 'search'>) {
+  return useQueries({
+    queries: statuses.map((status) => {
+      const params = { page: 1, limit: 1, ...filters, status };
+      return { queryKey: qk.courses.list(params), queryFn: () => coursesApi.list(params), placeholderData: keepPreviousData };
+    }),
+    combine: (results) => results.map((r) => r.data?.meta.total),
   });
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { DocumentType } from '@/config/constants';
 import { qk } from '@/lib/api/query-keys';
 import { admissionsApi } from './api';
@@ -55,4 +55,15 @@ export function useAdmissionAction(id: string) {
 
 export function useExportAdmissions() {
   return useMutation({ mutationFn: admissionsApi.exportCsv });
+}
+
+/** Total per status (undefined = all) for the filter tabs; only the total is used, so the smallest page is requested. */
+export function useAdmissionCounts(statuses: (AdmissionListParams['status'] | undefined)[], filters: Omit<AdmissionListParams, 'page' | 'limit' | 'status' | 'sort'>) {
+  return useQueries({
+    queries: statuses.map((status) => {
+      const params = { page: 1, limit: 1, ...filters, status };
+      return { queryKey: qk.admissions.list(params), queryFn: () => admissionsApi.list(params), placeholderData: keepPreviousData };
+    }),
+    combine: (results) => results.map((r) => r.data?.meta.total),
+  });
 }

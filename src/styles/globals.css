@@ -32,12 +32,12 @@
   --input: #d7deea;
   --ring: #1d4ed8;
 
-  --sidebar: #f7f9fc;
-  --sidebar-foreground: #1e293b;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #334155;
   --sidebar-primary: #1d4ed8;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e8effd;
-  --sidebar-accent-foreground: #1e3a8a;
+  --sidebar-accent: #f1f5fb;
+  --sidebar-accent-foreground: #0f172a;
   --sidebar-border: #e3e8f0;
   --sidebar-ring: #1d4ed8;
 
@@ -76,8 +76,8 @@
 
   --sidebar: #0e1628;
   --sidebar-foreground: #dbe5f5;
-  --sidebar-primary: #3b82f6;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary: #7fb0ff;
+  --sidebar-primary-foreground: #0b1220;
   --sidebar-accent: #1b2a4a;
   --sidebar-accent-foreground: #e6ebf3;
   --sidebar-border: #22304d;
@@ -134,6 +134,13 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+  }
+  /* Still scrolls by wheel, touch and keyboard; only the bar is hidden. */
+  .scrollbar-hidden {
+    scrollbar-width: none;
+  }
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
   }
   .tabular {
     font-variant-numeric: tabular-nums;

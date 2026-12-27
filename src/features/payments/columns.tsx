@@ -1,8 +1,10 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
+import Link from 'next/link';
 import { StatusBadge } from '@/components/common/status-badge';
 import { label, OFFLINE_MODE_LABELS, PAYMENT_CHANNEL_LABELS, PAYMENT_PURPOSE_LABELS } from '@/config/labels';
+import { StudentCell } from '@/features/students/components/student-cell';
 import { formatDate, formatINR } from '@/lib/format';
 import type { PaymentListItem } from './types';
 
@@ -15,7 +17,14 @@ export function paymentColumns({ withStudent = true } = {}): ColumnDef<PaymentLi
       meta: { label: 'Payment' },
       cell: ({ row }) => (
         <div className="min-w-32">
-          <p className="tabular font-medium">{row.original.paymentNo}</p>
+          {/* A real link, so the row also opens by keyboard or in a new tab. */}
+          <Link
+            href={`/payments/${row.original.id}`}
+            onClick={(e) => e.stopPropagation()}
+            className="tabular hover:text-primary font-medium underline-offset-4 hover:underline"
+          >
+            {row.original.paymentNo}
+          </Link>
           <p className="text-muted-foreground text-xs">{formatDate(row.original.createdAt)}</p>
         </div>
       ),
@@ -24,16 +33,7 @@ export function paymentColumns({ withStudent = true } = {}): ColumnDef<PaymentLi
       id: 'student',
       header: 'Student',
       meta: { label: 'Student' },
-      cell: ({ row }) => {
-        const s = row.original.student;
-        if (!s) return <span className="text-muted-foreground">—</span>;
-        return (
-          <div className="min-w-36">
-            <p className="truncate font-medium">{s.name || '—'}</p>
-            <p className="text-muted-foreground tabular text-xs">{s.studentCode}</p>
-          </div>
-        );
-      },
+      cell: ({ row }) => <StudentCell student={row.original.student} />,
     },
     {
       id: 'for',
@@ -62,11 +62,11 @@ export function paymentColumns({ withStudent = true } = {}): ColumnDef<PaymentLi
     },
     {
       id: 'amount',
-      header: () => <div className="text-right">Amount</div>,
+      header: () => <div className="pr-6 text-right">Amount</div>,
       meta: { label: 'Amount' },
       cell: ({ row }) => (
-        <div className="tabular text-right">
-          <p className="font-medium">{formatINR(row.original.amount)}</p>
+        <div className="tabular pr-6 text-right">
+          <p className="font-semibold">{formatINR(row.original.amount)}</p>
           {row.original.refundedAmount > 0 && (
             <p className="text-muted-foreground text-xs">−{formatINR(row.original.refundedAmount)} refunded</p>
           )}
