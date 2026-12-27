@@ -16,13 +16,14 @@ export interface FileInfo {
 
 interface PresignResponse {
   file: FileInfo;
-  upload: { url: string; method: 'PUT'; headers: Record<string, string>; expiresIn: number };
+  /** PUT: raw bytes (local storage). POST: multipart form with `fields` plus the file (Cloudinary). */
+  upload: { url: string; method: 'PUT' | 'POST'; headers: Record<string, string>; fields?: Record<string, string>; expiresIn: number };
 }
 
 export const filesApi = {
   downloadUrl: (fileId: string) => apiGet<{ url: string; file: FileInfo }>(`/files/${fileId}/url`),
 
-  /** presign → PUT the bytes straight to storage → confirm. Large files never pass through the API process. */
+  /** presign → send the bytes straight to storage → confirm. Large files never pass through the API process. */
   async upload(file: File, purpose: UploadPurpose, onProgress?: (percent: number) => void): Promise<FileInfo> {
     const rules = UPLOAD_RULES[purpose];
     if (!(rules.mimeTypes as readonly string[]).includes(file.type)) {
@@ -37,7 +38,16 @@ export const filesApi = {
       size: file.size,
       purpose,
     });
-    await axios.put(upload.url, file, {
+    let body: File | FormData = file;
+    if (upload.method === 'POST') {
+      body = new FormData();
+      for (const [name, value] of Object.entries(upload.fields ?? {})) body.append(name, value);
+      body.append('file', file);
+    }
+    await axios.request({
+      url: upload.url,
+      method: upload.method,
+      data: body,
       headers: upload.headers,
       onUploadProgress: (e) => e.total && onProgress?.(Math.round((e.loaded / e.total) * 100)),
     });

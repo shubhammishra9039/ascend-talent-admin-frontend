@@ -1,8 +1,9 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
+import Link from 'next/link';
 import { StatusBadge } from '@/components/common/status-badge';
-import { label, STATUS_LABELS } from '@/config/labels';
+import { StudentCell } from '@/features/students/components/student-cell';
 import { formatDate, formatRelative } from '@/lib/format';
 import type { AdmissionListItem } from './types';
 
@@ -15,7 +16,14 @@ export function admissionColumns({ withStudent = true } = {}): ColumnDef<Admissi
       meta: { label: 'Application' },
       cell: ({ row }) => (
         <div className="min-w-32">
-          <p className="tabular font-medium">{row.original.applicationNo}</p>
+          {/* A real link, so the row also opens by keyboard or in a new tab. */}
+          <Link
+            href={`/admissions/${row.original.id}`}
+            onClick={(e) => e.stopPropagation()}
+            className="tabular hover:text-primary font-medium underline-offset-4 hover:underline"
+          >
+            {row.original.applicationNo}
+          </Link>
           <p className="text-muted-foreground text-xs">Created {formatDate(row.original.createdAt)}</p>
         </div>
       ),
@@ -24,16 +32,7 @@ export function admissionColumns({ withStudent = true } = {}): ColumnDef<Admissi
       id: 'student',
       header: 'Student',
       meta: { label: 'Student' },
-      cell: ({ row }) => {
-        const s = row.original.student;
-        if (!s) return <span className="text-muted-foreground">—</span>;
-        return (
-          <div className="min-w-40">
-            <p className="truncate font-medium">{s.name || '—'}</p>
-            <p className="text-muted-foreground tabular text-xs">{s.studentCode}</p>
-          </div>
-        );
-      },
+      cell: ({ row }) => <StudentCell student={row.original.student} />,
     },
     {
       id: 'target',
@@ -42,7 +41,7 @@ export function admissionColumns({ withStudent = true } = {}): ColumnDef<Admissi
       cell: ({ row }) => {
         const a = row.original;
         return (
-          <div className="max-w-72 min-w-48">
+          <div className="max-w-64 min-w-44">
             <p className="truncate">{a.targetTitle.en}</p>
             <p className="text-muted-foreground truncate text-xs">
               {[a.targetType === 'degree' ? 'Degree' : 'Program', a.specialization, a.intake].filter(Boolean).join(' · ')}
@@ -61,7 +60,7 @@ export function admissionColumns({ withStudent = true } = {}): ColumnDef<Admissi
       id: 'paymentStatus',
       header: 'Payment',
       meta: { label: 'Payment' },
-      cell: ({ row }) => <span className="text-sm">{label(STATUS_LABELS, row.original.paymentStatus)}</span>,
+      cell: ({ row }) => <StatusBadge status={row.original.paymentStatus} />,
     },
     {
       id: 'assignedTo',

@@ -1,6 +1,6 @@
 'use client';
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CatalogKind, CatalogStatus } from '@/config/constants';
 import { qk } from '@/lib/api/query-keys';
 import { catalogApi } from './api';
@@ -62,5 +62,16 @@ export function useDeleteCatalogItem(kind: CatalogKind) {
   return useMutation({
     mutationFn: (id: string) => catalogApi.remove(kind, id),
     onSuccess: () => invalidate(),
+  });
+}
+
+/** Total per status (undefined = all) for the filter tabs; only the total is used, so the smallest page is requested. */
+export function useCatalogCounts(kind: CatalogKind, statuses: (CatalogListParams['status'] | undefined)[], filters: Pick<CatalogListParams, 'search'>) {
+  return useQueries({
+    queries: statuses.map((status) => {
+      const params = { page: 1, limit: 1, ...filters, status };
+      return { queryKey: qk.catalog.list(kind, params), queryFn: () => catalogApi.list(kind, params), placeholderData: keepPreviousData };
+    }),
+    combine: (results) => results.map((r) => r.data?.meta.total),
   });
 }

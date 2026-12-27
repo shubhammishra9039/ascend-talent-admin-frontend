@@ -26,16 +26,23 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { AdmissionStatus, DocumentType } from '@/config/constants';
-import { ACTOR_LABELS, DOCUMENT_TYPE_LABELS, label, STATUS_LABELS } from '@/config/labels';
+import { ACTOR_LABELS, DOCUMENT_TYPE_LABELS, label } from '@/config/labels';
 import { AdmissionPaymentsCard } from '@/features/payments/components/admission-payments-card';
 import { ActivityTab } from '@/features/students/components/activity-tab';
 import { DocumentsTab } from '@/features/students/components/documents-tab';
+import { StudentContactCard } from '@/features/students/components/student-contact-card';
 import { ApiError } from '@/lib/api/errors';
 import { formatDate, formatDateTime, formatINR, humanize } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth-store';
 import { useAdmission, useAdmissionAction, type AdmissionAction } from '../hooks';
 import type { AdmissionDetail } from '../types';
+import { AdmissionProgress } from './admission-progress';
 import { RequestDocumentsDialog } from './request-documents-dialog';
+
+/** Underlined tabs in the brand colour, sitting on the row's bottom border. */
+const TAB_CLASS =
+  'px-0 data-[state=active]:text-primary dark:data-[state=active]:text-primary after:bg-primary group-data-[orientation=horizontal]/tabs:after:bottom-0';
 
 const TABS = ['documents', 'application', 'timeline', 'activity'] as const;
 type Dialog = 'request' | 'approve' | 'reject' | 'enroll' | null;
@@ -79,7 +86,9 @@ export function AdmissionDetailView({ id }: { id: string }) {
   const canAssign = ASSIGNABLE.includes(a.status);
   const assignedToMe = Boolean(me && a.assignedTo?.id === me.id);
   const pendingDocs = a.documents.filter((d) => d.status === 'pending').length;
-  const rejectedTypes = [...new Set(a.documents.filter((d) => d.status === 'rejected').map((d) => d.type))] as DocumentType[];
+  const rejectedTypes = [
+    ...new Set(a.documents.filter((d) => d.status === 'rejected').map((d) => d.type)),
+  ] as DocumentType[];
   const targetHref = `/${a.targetType === 'degree' ? 'degrees' : 'programs'}/${a.targetId}`;
   const busy = action.isPending;
 
@@ -91,13 +100,12 @@ export function AdmissionDetailView({ id }: { id: string }) {
         </Link>
       </Button>
 
-      <Card>
-        <CardContent className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardContent className="flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="tabular text-xl font-semibold">{a.applicationNo}</h1>
+              <h1 className="tabular text-2xl font-semibold tracking-tight">{a.applicationNo}</h1>
               <StatusBadge status={a.status} />
-              <Badge variant="outline">Payment: {label(STATUS_LABELS, a.paymentStatus)}</Badge>
             </div>
             <p className="text-sm">
               <Link href={targetHref} className="font-medium hover:underline">
@@ -105,12 +113,10 @@ export function AdmissionDetailView({ id }: { id: string }) {
               </Link>
               <span className="text-muted-foreground">
                 {' · '}
-                {[a.targetType === 'degree' ? 'Degree' : 'Program', a.specialization, a.intake && `Intake ${a.intake}`].filter(Boolean).join(' · ')}
+                {[a.targetType === 'degree' ? 'Degree' : 'Program', a.specialization, a.intake && `Intake ${a.intake}`]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
-            </p>
-            <p className="text-muted-foreground text-sm">
-              {a.submittedAt ? `Submitted ${formatDateTime(a.submittedAt)}` : 'Not submitted yet'}
-              {a.decidedAt && ` · Decided ${formatDateTime(a.decidedAt)}`}
             </p>
           </div>
 
@@ -119,7 +125,11 @@ export function AdmissionDetailView({ id }: { id: string }) {
               {canAssign &&
                 me &&
                 (assignedToMe ? (
-                  <Button variant="outline" disabled={busy} onClick={() => run({ type: 'assign', adminId: null }, 'You are no longer the reviewer')}>
+                  <Button
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => run({ type: 'assign', adminId: null }, 'You are no longer the reviewer')}
+                  >
                     <UserMinus /> Unassign me
                   </Button>
                 ) : (
@@ -142,7 +152,12 @@ export function AdmissionDetailView({ id }: { id: string }) {
                 </Button>
               )}
               {canReject && (
-                <Button variant="outline" className="text-destructive hover:text-destructive" disabled={busy} onClick={() => setDialog('reject')}>
+                <Button
+                  variant="outline"
+                  className="text-destructive hover:text-destructive"
+                  disabled={busy}
+                  onClick={() => setDialog('reject')}
+                >
                   <XCircle /> Reject
                 </Button>
               )}
@@ -160,6 +175,24 @@ export function AdmissionDetailView({ id }: { id: string }) {
             </div>
           </Can>
         </CardContent>
+        <AdmissionProgress status={a.status} />
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t p-5 sm:px-6 lg:grid-cols-4">
+          <Summary label="Submitted">{a.submittedAt ? formatDateTime(a.submittedAt) : 'Not submitted yet'}</Summary>
+          <Summary label="Decided">{a.decidedAt ? formatDateTime(a.decidedAt) : 'No decision yet'}</Summary>
+          <Summary label="Payment">
+            <StatusBadge status={a.paymentStatus} />
+          </Summary>
+          <Summary label="Reviewer">
+            {a.assignedTo ? (
+              <>
+                {a.assignedTo.name}
+                {assignedToMe && <span className="text-muted-foreground font-normal"> (you)</span>}
+              </>
+            ) : (
+              <span className="text-muted-foreground font-normal">Unassigned</span>
+            )}
+          </Summary>
+        </dl>
       </Card>
 
       {a.status === 'documents_required' && a.requestedDocuments.length > 0 && (
@@ -191,19 +224,30 @@ export function AdmissionDetailView({ id }: { id: string }) {
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">
           <Tabs value={tab} onValueChange={(v) => void setTab(v as (typeof TABS)[number])}>
-            <TabsList>
-              <TabsTrigger value="documents">
-                Documents
-                {pendingDocs > 0 && (
-                  <Badge className="bg-warning ml-1 h-5 min-w-5 px-1.5 text-white" aria-label={`${pendingDocs} pending`}>
-                    {pendingDocs}
-                  </Badge>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="application">Application form</TabsTrigger>
-              <TabsTrigger value="timeline">Timeline</TabsTrigger>
-              <TabsTrigger value="activity">Admin activity</TabsTrigger>
-            </TabsList>
+            <div className="scrollbar-hidden overflow-x-auto border-b">
+              <TabsList variant="line" className="gap-6 p-0 group-data-[orientation=horizontal]/tabs:h-11">
+                <TabsTrigger value="documents" className={TAB_CLASS}>
+                  Documents
+                  {pendingDocs > 0 && (
+                    <Badge
+                      className="bg-warning ml-1 h-5 min-w-5 px-1.5 text-white"
+                      aria-label={`${pendingDocs} pending`}
+                    >
+                      {pendingDocs}
+                    </Badge>
+                  )}
+                </TabsTrigger>
+                <TabsTrigger value="application" className={TAB_CLASS}>
+                  Application form
+                </TabsTrigger>
+                <TabsTrigger value="timeline" className={TAB_CLASS}>
+                  Timeline
+                </TabsTrigger>
+                <TabsTrigger value="activity" className={TAB_CLASS}>
+                  Admin activity
+                </TabsTrigger>
+              </TabsList>
+            </div>
             <TabsContent value="documents" className="mt-4">
               {a.student ? (
                 <DocumentsTab studentId={a.student.id} documents={a.documents} />
@@ -224,24 +268,9 @@ export function AdmissionDetailView({ id }: { id: string }) {
         </div>
 
         <div className="space-y-4">
-          <StudentCard admission={a} />
+          <StudentContactCard student={a.student} />
           <FeesCard admission={a} />
           <AdmissionPaymentsCard admission={a} />
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Reviewer</CardTitle>
-            </CardHeader>
-            <CardContent className="text-sm">
-              {a.assignedTo ? (
-                <p>
-                  {a.assignedTo.name}
-                  {assignedToMe && <span className="text-muted-foreground"> (you)</span>}
-                </p>
-              ) : (
-                <p className="text-muted-foreground">Nobody is reviewing this application yet.</p>
-              )}
-            </CardContent>
-          </Card>
         </div>
       </div>
 
@@ -250,7 +279,12 @@ export function AdmissionDetailView({ id }: { id: string }) {
         onOpenChange={(open) => !open && setDialog(null)}
         pending={busy}
         preselected={rejectedTypes}
-        onSubmit={(v) => run({ type: 'request-documents', documentTypes: v.documentTypes, note: v.note }, 'Documents requested — the student has been notified')}
+        onSubmit={(v) =>
+          run(
+            { type: 'request-documents', documentTypes: v.documentTypes, note: v.note },
+            'Documents requested — the student has been notified',
+          )
+        }
       />
       <ReasonDialog
         open={dialog === 'approve'}
@@ -305,31 +339,12 @@ export function AdmissionDetailView({ id }: { id: string }) {
   );
 }
 
-function StudentCard({ admission: a }: { admission: AdmissionDetail }) {
-  const s = a.student;
+function Summary({ label: text, children }: { label: string; children: React.ReactNode }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Student</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2 text-sm">
-        {s ? (
-          <>
-            <div className="flex items-center justify-between gap-2">
-              <Link href={`/students/${s.id}`} className="font-medium hover:underline">
-                {s.name || s.studentCode}
-              </Link>
-              <StatusBadge status={s.verificationStatus} />
-            </div>
-            <p className="text-muted-foreground tabular">{s.studentCode}</p>
-            <p>{s.phone ?? '—'}</p>
-            <p className="truncate">{s.email ?? '—'}</p>
-          </>
-        ) : (
-          <p className="text-muted-foreground">Student record not found.</p>
-        )}
-      </CardContent>
-    </Card>
+    <div className="min-w-0">
+      <dt className="text-muted-foreground text-xs">{text}</dt>
+      <dd className="mt-1.5 text-sm font-medium">{children}</dd>
+    </div>
   );
 }
 
@@ -355,12 +370,17 @@ function FeesCard({ admission: a }: { admission: AdmissionDetail }) {
             {rows
               .filter(([, v]) => v !== null)
               .map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-2">
+                <div
+                  key={k}
+                  className={cn('flex justify-between gap-2', k === 'Total payable' && 'border-t pt-2 font-semibold')}
+                >
                   <dt className="text-muted-foreground">{k}</dt>
                   <dd className="tabular font-medium">{formatINR(v ?? 0)}</dd>
                 </div>
               ))}
-            <p className="text-muted-foreground pt-1 text-xs">Fixed when the student submitted; later catalog changes do not apply.</p>
+            <p className="text-muted-foreground pt-1 text-xs">
+              Fixed when the student submitted; later catalog changes do not apply.
+            </p>
           </dl>
         ) : (
           <p className="text-muted-foreground">Fees are fixed when the student submits.</p>
@@ -394,7 +414,9 @@ function FormDataCard({ data, reviewNotes }: { data: Record<string, unknown> | n
             ))}
           </dl>
         ) : (
-          <p className="text-muted-foreground">No extra answers on this application. Profile details are on the student page.</p>
+          <p className="text-muted-foreground">
+            No extra answers on this application. Profile details are on the student page.
+          </p>
         )}
         {reviewNotes && (
           <div className="border-t pt-3">
@@ -416,7 +438,10 @@ function Timeline({ admission: a }: { admission: AdmissionDetail }) {
         <ol className="relative space-y-5 border-l pl-6">
           {history.map((h, i) => (
             <li key={`${h.at}-${i}`} className="relative">
-              <span className="bg-primary ring-background absolute top-1.5 -left-7.25 size-2.5 rounded-full ring-4" aria-hidden />
+              <span
+                className="bg-primary ring-background absolute top-1.5 -left-7.25 size-2.5 rounded-full ring-4"
+                aria-hidden
+              />
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={h.status} />
                 <span className="text-muted-foreground text-xs">by {label(ACTOR_LABELS, h.byType)}</span>

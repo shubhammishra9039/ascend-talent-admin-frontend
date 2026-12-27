@@ -1,25 +1,26 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { BookOpen, GraduationCap, SearchX, Star, X } from 'lucide-react';
+import { BookOpen, GraduationCap, SearchX, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useEffect, useMemo, useState } from 'react';
 import { StatusBadge } from '@/components/common/status-badge';
 import { DataTable } from '@/components/data-table/data-table';
+import { FilterTabs } from '@/components/data-table/filter-tabs';
+import { SearchInput } from '@/components/data-table/search-input';
+import { TitleCell } from '@/components/data-table/title-cell';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CATALOG_STATUSES, PAGE_SIZES, type CatalogKind } from '@/config/constants';
 import { DEGREE_LEVEL_LABELS, label, PROGRAM_TYPE_LABELS, STATUS_LABELS, STUDY_MODE_LABELS } from '@/config/labels';
 import { useDebouncedValue } from '@/hooks/use-debounce';
 import { formatDate, formatINR, formatRelative } from '@/lib/format';
-import { useCatalogList } from '../hooks';
+import { useCatalogCounts, useCatalogList } from '../hooks';
 import type { CatalogListItem } from '../types';
 import { CatalogActions } from './catalog-actions';
 
-const ALL = 'all';
+const STATUS_TABS = [undefined, ...CATALOG_STATUSES];
 
 function columns(kind: CatalogKind): ColumnDef<CatalogListItem, unknown>[] {
   return [
@@ -35,13 +36,13 @@ function columns(kind: CatalogKind): ColumnDef<CatalogListItem, unknown>[] {
             ? [label(DEGREE_LEVEL_LABELS, item.level ?? ''), item.university?.name].filter(Boolean).join(' · ')
             : [label(PROGRAM_TYPE_LABELS, item.type ?? ''), item.category].filter(Boolean).join(' · ');
         return (
-          <div className="min-w-56">
-            <p className="flex items-center gap-1.5 font-medium">
-              {item.title?.en ?? item.slug}
-              {item.isFeatured && <Star className="size-3.5 fill-amber-400 text-amber-400" aria-label="Featured" />}
-            </p>
-            <p className="text-muted-foreground truncate text-xs">{sub || item.slug}</p>
-          </div>
+          <TitleCell
+            icon={kind === 'degree' ? GraduationCap : BookOpen}
+            href={`${kind === 'degree' ? '/degrees' : '/programs'}/${item.id}`}
+            title={item.title?.en ?? item.slug}
+            subtitle={sub || item.slug}
+            featured={item.isFeatured}
+          />
         );
       },
     },
@@ -64,9 +65,9 @@ function columns(kind: CatalogKind): ColumnDef<CatalogListItem, unknown>[] {
     },
     {
       id: 'fees',
-      header: () => <div className="text-right">Fee</div>,
+      header: () => <div className="pr-6 text-right">Fee</div>,
       meta: { label: 'Fee' },
-      cell: ({ row }) => <div className="tabular text-right">{formatINR(row.original.fees.total)}</div>,
+      cell: ({ row }) => <div className="tabular pr-6 text-right font-medium">{formatINR(row.original.fees.total)}</div>,
     },
     {
       id: 'nextIntake',
@@ -137,6 +138,7 @@ export function CatalogTable({ kind }: { kind: CatalogKind }) {
     status: query.status ?? undefined,
   });
   const cols = useMemo(() => columns(kind), [kind]);
+  const counts = useCatalogCounts(kind, STATUS_TABS, { search: query.search || undefined });
   const filtered = Boolean(query.search || query.status);
 
   const clearFilters = () => {
@@ -147,6 +149,7 @@ export function CatalogTable({ kind }: { kind: CatalogKind }) {
   return (
     <DataTable
       tableId={plural}
+      variant="card"
       columns={cols}
       data={list.data?.items}
       meta={list.data?.meta}
@@ -183,32 +186,25 @@ export function CatalogTable({ kind }: { kind: CatalogKind }) {
         )
       }
       toolbar={
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-          <Tabs value={query.status ?? ALL} onValueChange={(v) => void setQuery({ status: v === ALL ? null : (v as (typeof CATALOG_STATUSES)[number]), page: null })}>
-            <TabsList>
-              <TabsTrigger value={ALL}>All</TabsTrigger>
-              {CATALOG_STATUSES.map((s) => (
-                <TabsTrigger key={s} value={s}>
-                  {label(STATUS_LABELS, s)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          <Input
-            type="search"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder={`Search ${plural} by title`}
-            aria-label={`Search ${plural}`}
-            maxLength={100}
-            className="lg:max-w-sm"
+        <>
+          <FilterTabs
+            label="Status"
+            value={query.status}
+            onChange={(status) => void setQuery({ status, page: null })}
+            tabs={[
+              { value: null, label: 'All', count: counts[0] },
+              ...CATALOG_STATUSES.map((s, i) => ({ value: s, label: label(STATUS_LABELS, s), count: counts[i + 1] })),
+            ]}
           />
-          {filtered && (
-            <Button variant="ghost" size="sm" onClick={clearFilters}>
-              <X /> Clear filters
-            </Button>
-          )}
-        </div>
+          <div className="flex flex-col gap-3 border-b px-5 py-4 sm:flex-row sm:items-center">
+            <SearchInput value={searchInput} onChange={setSearchInput} placeholder={`Search ${plural} by title`} label={`Search ${plural}`} />
+            {filtered && (
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
+                <X /> Clear filters
+              </Button>
+            )}
+          </div>
+        </>
       }
     />
   );
