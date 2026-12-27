@@ -4,6 +4,7 @@ import { Link2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { errorText } from '@/lib/api/errors';
 import { Can } from '@/components/common/can';
 import { CopyButton } from '@/components/common/copy-button';
 import { StatusBadge } from '@/components/common/status-badge';
@@ -149,7 +150,7 @@ function PaymentLinkDialog({ open, onOpenChange, admission: a }: { open: boolean
                         setCreated(payment);
                         toast.success('Payment link created');
                       },
-                      onError: (e) => toast.error(e.message),
+                      onError: (e) => toast.error(errorText(e)),
                     },
                   )
                 }

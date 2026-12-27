@@ -1,6 +1,6 @@
 'use client';
 
-import { SearchX, Users, X } from 'lucide-react';
+import { Search, SearchX, Users, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useEffect, useState } from 'react';
@@ -14,6 +14,7 @@ import { label, STATUS_LABELS, STUDENT_SORT_LABELS } from '@/config/labels';
 import { useDebouncedValue } from '@/hooks/use-debounce';
 import { studentColumns } from '../columns';
 import { useStudents } from '../hooks';
+import { StatusTabs } from './status-tabs';
 
 const ALL = 'all';
 const ACCOUNT = ['active', 'blocked'] as const;
@@ -60,6 +61,7 @@ export function StudentsTable() {
   return (
     <DataTable
       tableId="students"
+      variant="card"
       columns={studentColumns}
       data={students.data?.items}
       meta={students.data?.meta}
@@ -84,74 +86,80 @@ export function StudentsTable() {
             }
           />
         ) : (
-          <EmptyState icon={Users} title="No students yet" description="Students appear here once they register in the mobile app." />
+          <EmptyState
+            icon={Users}
+            title="No students yet"
+            description="Students appear here once they register in the mobile app."
+          />
         )
       }
       toolbar={
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-          <Input
-            type="search"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by name, email, phone or student code"
-            aria-label="Search students"
-            maxLength={100}
-            className="lg:max-w-sm"
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <Select
-              value={query.verification ?? ALL}
-              onValueChange={(v) =>
-                void setQuery({ verification: v === ALL ? null : (v as (typeof VERIFICATION_STATUSES)[number]), page: null })
-              }
-            >
-              <SelectTrigger className="w-[170px]" aria-label="Verification status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>All verification</SelectItem>
-                {VERIFICATION_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {label(STATUS_LABELS, s)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              value={query.account ?? ALL}
-              onValueChange={(v) => void setQuery({ account: v === ALL ? null : (v as (typeof ACCOUNT)[number]), page: null })}
-            >
-              <SelectTrigger className="w-[150px]" aria-label="Account status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>All accounts</SelectItem>
-                {ACCOUNT.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {label(STATUS_LABELS, s)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={query.sort} onValueChange={(v) => void setQuery({ sort: v as (typeof STUDENT_SORTS)[number], page: null })}>
-              <SelectTrigger className="w-[170px]" aria-label="Sort by">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STUDENT_SORTS.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {STUDENT_SORT_LABELS[s]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {filtered && (
-              <Button variant="ghost" size="sm" onClick={clearFilters}>
-                <X /> Clear filters
-              </Button>
-            )}
+        <>
+          <div className="border-b">
+            <StatusTabs
+              value={query.verification}
+              onChange={(verification) => void setQuery({ verification, page: null })}
+              filters={{ search: params.search, accountStatus: params.accountStatus }}
+            />
           </div>
-        </div>
+          <div className="flex flex-col gap-3 border-b px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative w-full lg:max-w-md">
+              <Search
+                className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                aria-hidden
+              />
+              <Input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search by name, email, phone or student code"
+                aria-label="Search students"
+                maxLength={100}
+                className="pl-9"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select
+                value={query.account ?? ALL}
+                onValueChange={(v) =>
+                  void setQuery({ account: v === ALL ? null : (v as (typeof ACCOUNT)[number]), page: null })
+                }
+              >
+                <SelectTrigger className="flex-1 sm:w-[150px] sm:flex-none" aria-label="Account status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>All accounts</SelectItem>
+                  {ACCOUNT.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {label(STATUS_LABELS, s)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
+                value={query.sort}
+                onValueChange={(v) => void setQuery({ sort: v as (typeof STUDENT_SORTS)[number], page: null })}
+              >
+                <SelectTrigger className="flex-1 sm:w-[170px] sm:flex-none" aria-label="Sort by">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {STUDENT_SORTS.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {STUDENT_SORT_LABELS[s]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {filtered && (
+                <Button variant="ghost" size="sm" onClick={clearFilters}>
+                  <X /> Clear filters
+                </Button>
+              )}
+            </div>
+          </div>
+        </>
       }
     />
   );

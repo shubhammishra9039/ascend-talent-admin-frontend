@@ -32,6 +32,8 @@ export interface DataTableProps<TData> {
   onRowClick?: (row: TData) => void;
   getRowId?: (row: TData) => string;
   toolbar?: React.ReactNode;
+  /** `card` puts the toolbar, table and pagination inside one card. */
+  variant?: 'plain' | 'card';
 }
 
 /**
@@ -53,6 +55,7 @@ export function DataTable<TData>({
   onRowClick,
   getRowId,
   toolbar,
+  variant = 'plain',
 }: DataTableProps<TData>) {
   const hidden = useUiStore((s) => s.hiddenColumns[tableId]);
   const setHidden = useUiStore((s) => s.setHiddenColumns);
@@ -87,16 +90,21 @@ export function DataTable<TData>({
 
   const rows = table.getRowModel().rows;
   const cellPadding = density === 'compact' ? 'py-1.5' : 'py-3';
+  const isCard = variant === 'card';
   const visibleColumns = table.getVisibleLeafColumns().length;
 
   return (
-    <div className="space-y-3">
+    <div className={isCard ? 'bg-card overflow-hidden rounded-xl border shadow-sm' : 'space-y-3'}>
       {toolbar}
-      <div className={cn('bg-card relative overflow-hidden rounded-lg border', isFetching && !isLoading && 'opacity-80')}>
+      <div className={cn(
+          'bg-card relative overflow-hidden',
+          !isCard && 'rounded-lg border',
+          isFetching && !isLoading && 'opacity-80',
+        )}>
         {isFetching && !isLoading && (
           <div className="bg-primary/70 absolute inset-x-0 top-0 z-10 h-0.5 animate-pulse" aria-hidden />
         )}
-        <Table>
+        <Table className={cn(isCard && '[&_:is(td,th):first-child]:pl-5 [&_:is(td,th):last-child]:pr-5')}>
           <TableHeader className="bg-muted/60 sticky top-0">
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id} className="hover:bg-transparent">
@@ -148,7 +156,9 @@ export function DataTable<TData>({
         </Table>
       </div>
       {meta && meta.total > 0 && (
-        <DataTablePagination meta={meta} onPageChange={onPageChange} onLimitChange={onLimitChange} table={table} />
+        <div className={cn(isCard && 'border-t px-5 py-3')}>
+          <DataTablePagination meta={meta} onPageChange={onPageChange} onLimitChange={onLimitChange} table={table} />
+        </div>
       )}
     </div>
   );

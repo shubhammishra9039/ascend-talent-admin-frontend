@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { errorText } from '@/lib/api/errors';
 import { DataTable } from '@/components/data-table/data-table';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { Button } from '@/components/ui/button';
@@ -70,7 +71,7 @@ export function AdmissionsTable() {
   const exportCsv = () =>
     exporter.mutate(filters, {
       onSuccess: () => toast.success('Export downloaded (up to 5,000 rows)'),
-      onError: (e) => toast.error(e.message || 'Export failed'),
+      onError: (e) => toast.error(errorText(e) || 'Export failed'),
     });
 
   return (

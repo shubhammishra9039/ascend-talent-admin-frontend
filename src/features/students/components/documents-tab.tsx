@@ -23,9 +23,11 @@ export function DocumentsTab({ studentId, documents }: { studentId: string; docu
 
   const label = (d: StudentDocument) => (d.type === 'other' && d.title) || labelOf(DOCUMENT_TYPE_LABELS, d.type);
   const onError = (error: Error) =>
-    toast.error(error instanceof ApiError && error.code === 'DOCUMENT_ALREADY_REVIEWED'
+    toast.error(
+      error instanceof ApiError && error.code === 'DOCUMENT_ALREADY_REVIEWED'
         ? 'Another admin already reviewed this document. The list has been refreshed.'
-        : error.message);
+        : error.message,
+    );
 
   const verify = (doc: StudentDocument) =>
     review.mutate(
@@ -40,7 +42,15 @@ export function DocumentsTab({ studentId, documents }: { studentId: string; docu
     );
 
   if (!documents.length) {
-    return <EmptyState icon={FileText} title="No documents uploaded" description="The student hasn't uploaded any documents yet." />;
+    return (
+      <Card className="py-0">
+        <EmptyState
+          icon={FileText}
+          title="No documents uploaded"
+          description="The student hasn't uploaded any documents yet."
+        />
+      </Card>
+    );
   }
 
   // Pending first, so the work to do is on top.
@@ -61,21 +71,19 @@ export function DocumentsTab({ studentId, documents }: { studentId: string; docu
 
   return (
     <>
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid gap-4 md:grid-cols-2">
         {sorted.map((doc) => (
           <li key={doc.id}>
             <Card className="h-full py-0">
-              <CardContent className="flex h-full flex-col gap-3 p-4">
+              <CardContent className="flex h-full flex-col gap-4 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="bg-secondary text-secondary-foreground flex size-9 shrink-0 items-center justify-center rounded-md">
-                      <FileText className="size-4" />
+                    <div className="bg-secondary text-secondary-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
+                      <FileText className="size-5" />
                     </div>
                     <div className="min-w-0">
                       <p className="truncate font-medium">{label(doc)}</p>
-                      <p className="text-muted-foreground text-xs">
-                        Uploaded {formatDate(doc.uploadedAt)}
-                      </p>
+                      <p className="text-muted-foreground text-xs">Uploaded {formatDate(doc.uploadedAt)}</p>
                     </div>
                   </div>
                   <StatusBadge status={doc.status} />
@@ -88,7 +96,7 @@ export function DocumentsTab({ studentId, documents }: { studentId: string; docu
                 {doc.reviewedAt && (
                   <p className="text-muted-foreground text-xs">Reviewed {formatDate(doc.reviewedAt)}</p>
                 )}
-                <div className="mt-auto flex flex-wrap justify-end gap-2">
+                <div className="mt-auto flex flex-wrap justify-end gap-2 border-t pt-4">
                   <Button variant="ghost" size="sm" onClick={() => setPreview(doc)}>
                     <Eye /> Preview
                   </Button>

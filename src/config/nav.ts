@@ -1,4 +1,4 @@
-import { Bell, BookOpen, FileStack, GraduationCap, LayoutDashboard, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { Bell, BookOpen, FileStack, GraduationCap, LayoutDashboard, MonitorPlay, Users, Wallet, type LucideIcon } from 'lucide-react';
 import type { Permission } from '@/lib/permissions';
 
 export interface NavItem {
@@ -15,7 +15,7 @@ export interface NavGroup {
 
 /**
  * Sidebar. Only modules whose backend API exists are listed; later phases add
- * courses, reports, CMS and settings here.
+ * jobs, reports, CMS and settings here.
  */
 export const NAV: NavGroup[] = [
   { label: 'Overview', items: [{ label: 'Dashboard', href: '/', icon: LayoutDashboard }] },
@@ -31,6 +31,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: 'Degrees', href: '/degrees', icon: GraduationCap, permission: 'catalog:manage' },
       { label: 'Programs', href: '/programs', icon: BookOpen, permission: 'catalog:manage' },
+      { label: 'Courses', href: '/courses', icon: MonitorPlay, permission: 'course:manage' },
     ],
   },
   { label: 'Finance', items: [{ label: 'Payments', href: '/payments', icon: Wallet, permission: 'payment:read' }] },

@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { UPLOAD_RULES, type UploadPurpose } from '@/config/constants';
-import { filesApi } from '@/features/files/api';
+import { filesApi, useFileUrl } from '@/features/files/api';
 import { cn } from '@/lib/utils';
 
 /**
@@ -29,7 +29,7 @@ export function FileUpload({
   const [progress, setProgress] = useState<number | null>(null);
   const [local, setLocal] = useState<{ id: string; name: string; url: string | null } | null>(null);
   const rules = UPLOAD_RULES[purpose];
-  const isImage = purpose === 'catalog_image';
+  const isImage = rules.mimeTypes.every((m) => m.startsWith('image/'));
 
   const pick = async (file: File) => {
     setProgress(0);
@@ -45,7 +45,13 @@ export function FileUpload({
     }
   };
 
-  const current = value ? (local?.id === value ? local : { id: value, name: 'Current file', url: previewUrl ?? null }) : null;
+  // Without a preview URL from the parent (e.g. lesson files), look the file up to show its name and a link.
+  const lookup = useFileUrl(value && local?.id !== value && previewUrl === undefined ? value : null);
+  const current = value
+    ? local?.id === value
+      ? local
+      : { id: value, name: lookup.data?.file.fileName ?? 'Current file', url: previewUrl ?? lookup.data?.url ?? null }
+    : null;
 
   return (
     <div className="space-y-2">
@@ -61,29 +67,49 @@ export function FileUpload({
         }}
       />
       {current ? (
-        <div className="bg-muted/40 flex items-center gap-3 rounded-md border p-2">
-          {isImage && current.url ? (
+        <div className="bg-muted/40 overflow-hidden rounded-lg border">
+          {isImage && current.url && (
             // eslint-disable-next-line @next/next/no-img-element -- local preview / short-lived signed URL
-            <img src={current.url} alt="" className="size-14 rounded object-cover" />
-          ) : (
-            <div className="bg-secondary flex size-14 items-center justify-center rounded">
-              <FileText className="text-muted-foreground size-5" />
-            </div>
+            <img src={current.url} alt="" className="aspect-video w-full border-b object-cover" />
           )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm">{current.name}</p>
-            {!isImage && current.url && (
-              <a href={current.url} target="_blank" rel="noopener noreferrer" className="text-primary text-xs hover:underline">
-                Open
-              </a>
+          <div className="flex items-center gap-2 p-2">
+            {!(isImage && current.url) && (
+              <div className="bg-secondary flex size-9 shrink-0 items-center justify-center rounded-md">
+                <FileText className="text-muted-foreground size-4" />
+              </div>
             )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm">{current.name}</p>
+              {!isImage && current.url && (
+                <a
+                  href={current.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary text-xs hover:underline"
+                >
+                  Open
+                </a>
+              )}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={progress !== null}
+              onClick={() => input.current?.click()}
+            >
+              Replace
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Remove ${label}`}
+              onClick={() => onChange(null)}
+            >
+              <X />
+            </Button>
           </div>
-          <Button type="button" variant="outline" size="sm" disabled={progress !== null} onClick={() => input.current?.click()}>
-            Replace
-          </Button>
-          <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove ${label}`} onClick={() => onChange(null)}>
-            <X />
-          </Button>
         </div>
       ) : (
         <button
@@ -91,14 +117,21 @@ export function FileUpload({
           disabled={progress !== null}
           onClick={() => input.current?.click()}
           className={cn(
-            'hover:border-primary/50 hover:bg-muted/40 flex w-full flex-col items-center gap-1 rounded-md border border-dashed p-5 text-sm transition-colors',
+            'hover:border-primary/50 hover:bg-muted/40 focus-visible:ring-ring/50 flex w-full cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed px-4 py-6 text-sm transition-colors outline-none focus-visible:ring-[3px]',
             progress !== null && 'opacity-70',
           )}
         >
-          {progress !== null ? <Loader2 className="text-primary size-5 animate-spin" /> : <Upload className="text-muted-foreground size-5" />}
-          <span>{progress !== null ? `Uploading… ${progress}%` : `Upload ${label.toLowerCase()}`}</span>
+          {progress !== null ? (
+            <Loader2 className="text-primary size-5 animate-spin" />
+          ) : (
+            <Upload className="text-muted-foreground size-5" />
+          )}
+          <span className="mt-1 font-medium">
+            {progress !== null ? `Uploading… ${progress}%` : `Upload ${label.toLowerCase()}`}
+          </span>
           <span className="text-muted-foreground text-xs">
-            {rules.mimeTypes.map((m) => m.split('/')[1]?.toUpperCase()).join(', ')} · up to {rules.maxSize / 1024 / 1024} MB
+            {rules.mimeTypes.map((m) => m.split('/')[1]?.toUpperCase()).join(', ')} · up to{' '}
+            {rules.maxSize / 1024 / 1024} MB
           </span>
         </button>
       )}

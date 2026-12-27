@@ -22,6 +22,20 @@ export const qk = {
     list: (params: object) => ['admissions', 'list', params] as const,
     detail: (id: string) => ['admissions', 'detail', id] as const,
   },
+  courses: {
+    all: ['courses'] as const,
+    lists: ['courses', 'list'] as const,
+    list: (params: object) => ['courses', 'list', params] as const,
+    detail: (id: string) => ['courses', 'detail', id] as const,
+    learners: (id: string, params: object) => ['courses', 'learners', id, params] as const,
+    lesson: (id: string) => ['courses', 'lesson', id] as const,
+  },
+  assessments: {
+    all: ['assessments'] as const,
+    list: (courseId: string) => ['assessments', 'list', courseId] as const,
+    detail: (id: string) => ['assessments', 'detail', id] as const,
+    attempts: (id: string, params: object) => ['assessments', 'attempts', id, params] as const,
+  },
   payments: {
     all: ['payments'] as const,
     lists: ['payments', 'list'] as const,

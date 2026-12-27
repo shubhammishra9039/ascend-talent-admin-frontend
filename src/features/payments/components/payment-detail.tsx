@@ -24,7 +24,7 @@ import {
   TRANSACTION_TYPE_LABELS,
 } from '@/config/labels';
 import { DocumentPreviewDialog } from '@/features/students/components/document-preview-dialog';
-import { ApiError } from '@/lib/api/errors';
+import { ApiError, errorText } from '@/lib/api/errors';
 import { formatDate, formatDateTime, formatINR, humanize } from '@/lib/format';
 import { usePayment, useReceipt, useRefund, useReviewOffline } from '../hooks';
 import type { PaymentDetail } from '../types';
@@ -88,7 +88,7 @@ export function PaymentDetailView({ id }: { id: string }) {
       },
       onError: (e) => {
         tab?.close();
-        toast.error(e.message);
+        toast.error(errorText(e));
       },
     });
   };
@@ -242,6 +242,10 @@ function SummaryCard({ payment: p }: { payment: PaymentDetail }) {
     p.reference.model === 'Admission' ? (
       <Link href={`/admissions/${p.reference.id}`} className="hover:underline">
         {p.reference.label ?? 'Application'}
+      </Link>
+    ) : p.reference.model === 'Course' ? (
+      <Link href={`/courses/${p.reference.id}`} className="hover:underline">
+        {p.reference.label ?? 'Course'}
       </Link>
     ) : (
       (p.reference.label ?? '—')

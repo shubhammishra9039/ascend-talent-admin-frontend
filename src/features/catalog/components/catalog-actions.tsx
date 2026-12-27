@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { CatalogKind, CatalogStatus } from '@/config/constants';
-import { ApiError } from '@/lib/api/errors';
+import { errorText } from '@/lib/api/errors';
 import { useDeleteCatalogItem, useSetCatalogStatus } from '../hooks';
 
 interface Target {
@@ -73,7 +73,7 @@ export function CatalogActions({
             toast.success(`${item.title} ${STATUS_COPY[pending.status].done}`);
             setPending(null);
           },
-          onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Could not change the status'),
+          onError: (e) => toast.error(errorText(e) || 'Could not change the status'),
         },
       );
     } else {
@@ -84,7 +84,7 @@ export function CatalogActions({
           onDeleted?.();
         },
         // 409 IN_USE: the backend explains why (applications or programs reference it).
-        onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Could not delete'),
+        onError: (e) => toast.error(errorText(e) || 'Could not delete'),
       });
     }
   };

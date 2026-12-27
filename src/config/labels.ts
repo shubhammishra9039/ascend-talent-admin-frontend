@@ -25,6 +25,9 @@ export const STATUS_LABELS: Record<string, string> = {
   refunded: 'Refunded',
   partially_refunded: 'Partly refunded',
   succeeded: 'Succeeded',
+  completed: 'Completed',
+  in_progress: 'In progress',
+  expired: 'Expired',
   created: 'Awaiting payment',
   cancelled: 'Cancelled',
 };
@@ -125,6 +128,31 @@ export const PAYMENT_PURPOSE_LABELS: Record<string, string> = {
   admission_fee: 'Admission fee',
   course_purchase: 'Course purchase',
 };
+
+export const COURSE_LEVEL_LABELS: Record<string, string> = {
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+};
+
+export const COURSE_LANGUAGE_LABELS: Record<string, string> = { en: 'English', hi: 'Hindi', both: 'English & Hindi' };
+
+export const LESSON_TYPE_LABELS: Record<string, string> = { video: 'Video', article: 'Article', pdf: 'PDF', quiz: 'Quiz' };
+
+export const VIDEO_SOURCE_LABELS: Record<string, string> = {
+  upload: 'Upload a file',
+  youtube: 'YouTube link',
+  vimeo: 'Vimeo link',
+  url: 'Other video URL',
+};
+
+export const QUESTION_TYPE_LABELS: Record<string, string> = {
+  single: 'One correct answer',
+  multiple: 'Several correct answers',
+  true_false: 'True / false',
+};
+
+export const ENROLLMENT_SOURCE_LABELS: Record<string, string> = { free: 'Free', purchase: 'Purchased', admin: 'Added by admin' };
 
 export const TRANSACTION_TYPE_LABELS: Record<string, string> = {
   charge: 'Payment',

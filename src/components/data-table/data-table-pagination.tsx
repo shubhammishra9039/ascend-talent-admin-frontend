@@ -68,7 +68,7 @@ export function DataTablePagination<TData>({
         </DropdownMenu>
 
         <Select value={String(meta.limit)} onValueChange={(v) => onLimitChange(Number(v))}>
-          <SelectTrigger size="sm" className="w-[110px]" aria-label="Rows per page">
+          <SelectTrigger size="sm" className="w-[120px]" aria-label="Rows per page">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

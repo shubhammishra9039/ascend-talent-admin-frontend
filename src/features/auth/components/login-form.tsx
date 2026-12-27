@@ -8,7 +8,6 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { ApiError, fieldErrors } from '@/lib/api/errors';
@@ -17,6 +16,7 @@ import { useLogin } from '../hooks';
 import { safeNextPath } from '../redirect';
 import { loginSchema, type LoginValues } from '../schemas';
 import { bootstrapSession } from '../session';
+import { AuthPanel } from './auth-panel';
 import { PasswordInput } from './password-input';
 
 export function LoginForm() {
@@ -57,66 +57,60 @@ export function LoginForm() {
   const pending = login.isPending || login.isSuccess;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-xl">Sign in to the admin panel</CardTitle>
-        <CardDescription>Use your Ascend Talent staff account.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {reason && !formError && (
-          <Alert className="mb-4">
-            <AlertCircle />
-            <AlertDescription>{reason === 'idle'
-                ? 'You were signed out after a period of inactivity.'
-                : 'Your session has ended. Please sign in again.'}</AlertDescription>
-          </Alert>
-        )}
-        {formError && (
-          <Alert variant="destructive" className="mb-4">
-            <AlertCircle />
-            <AlertDescription>{formError}</AlertDescription>
-          </Alert>
-        )}
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input type="email" autoComplete="username" autoFocus placeholder="admin@ascendtalent.in" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <div className="flex items-center justify-between">
-                    <FormLabel>Password</FormLabel>
-                    <Link href="/forgot-password" className="text-primary text-sm hover:underline">
-                      Forgot password?
-                    </Link>
-                  </div>
-                  <FormControl>
-                    <PasswordInput autoComplete="current-password" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" className="w-full" disabled={pending}>
-              {pending && <Loader2 className="animate-spin" />}
-              Sign in
-            </Button>
-          </form>
-        </Form>
-      </CardContent>
-    </Card>
+    <AuthPanel title="Sign in" description="Use your Ascend Talent staff account.">
+      {reason && !formError && (
+        <Alert className="mb-4">
+          <AlertCircle />
+          <AlertDescription>{reason === 'idle'
+              ? 'You were signed out after a period of inactivity.'
+              : 'Your session has ended. Please sign in again.'}</AlertDescription>
+        </Alert>
+      )}
+      {formError && (
+        <Alert variant="destructive" className="mb-4">
+          <AlertCircle />
+          <AlertDescription>{formError}</AlertDescription>
+        </Alert>
+      )}
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input className="h-10" type="email" autoComplete="username" autoFocus placeholder="admin@ascendtalent.in" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <div className="flex items-center justify-between">
+                  <FormLabel>Password</FormLabel>
+                  <Link href="/forgot-password" className="text-primary text-sm hover:underline">
+                    Forgot password?
+                  </Link>
+                </div>
+                <FormControl>
+                  <PasswordInput className="h-10" autoComplete="current-password" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+            {pending && <Loader2 className="animate-spin" />}
+            Sign in
+          </Button>
+        </form>
+      </Form>
+    </AuthPanel>
   );
 }
