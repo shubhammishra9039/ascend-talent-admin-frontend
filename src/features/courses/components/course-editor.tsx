@@ -34,7 +34,7 @@ function BackLink() {
 
 export function NewCourse() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <BackLink />
       <PageHeader title="New course" description="Saved as a draft. Next you add sections and lessons, then publish." />
       <CourseForm />

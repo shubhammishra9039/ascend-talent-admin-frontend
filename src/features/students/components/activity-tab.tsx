@@ -44,17 +44,19 @@ function describe(entry: AuditEntry): string {
 export function ActivityTab({ entries }: { entries: AuditEntry[] }) {
   if (!entries.length) {
     return (
-      <EmptyState
-        icon={History}
-        title="No admin activity yet"
-        description="Actions taken by admins on this student will appear here."
-      />
+      <Card className="py-0">
+        <EmptyState
+          icon={History}
+          title="No admin activity yet"
+          description="Actions taken by admins on this student will appear here."
+        />
+      </Card>
     );
   }
 
   return (
     <Card className="py-0">
-      <CardContent className="p-4">
+      <CardContent className="p-5 sm:p-6">
         <ol className="relative space-y-5 border-l pl-6">
           {entries.map((entry) => (
             <li key={entry.id} className="relative">

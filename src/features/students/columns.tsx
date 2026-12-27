@@ -19,11 +19,18 @@ export const studentColumns: ColumnDef<StudentListItem, unknown>[] = [
       meta: { label: 'Student' },
       cell: ({ row }) => (
         <div className="flex min-w-48 items-center gap-3">
-          <Avatar className="size-8">
-            <AvatarFallback className="bg-secondary text-secondary-foreground text-xs">{initials(row.original.name)}</AvatarFallback>
+          <Avatar className="size-9">
+            <AvatarFallback className="bg-secondary text-secondary-foreground text-xs font-medium">{initials(row.original.name)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="truncate font-medium">{row.original.name}</p>
+            {/* A real link, so the row also opens by keyboard or in a new tab. */}
+            <Link
+              href={`/students/${row.original.id}`}
+              onClick={(e) => e.stopPropagation()}
+              className="hover:text-primary block truncate font-medium underline-offset-4 hover:underline"
+            >
+              {row.original.name}
+            </Link>
             <p className="text-muted-foreground tabular text-xs">{row.original.studentCode}</p>
           </div>
         </div>
@@ -35,7 +42,7 @@ export const studentColumns: ColumnDef<StudentListItem, unknown>[] = [
       meta: { label: 'Contact' },
       cell: ({ row }) => (
         <div className="text-sm">
-          <p className="truncate">{row.original.phone ?? '—'}</p>
+          <p className="tabular truncate">{row.original.phone ?? '—'}</p>
           <p className="text-muted-foreground max-w-56 truncate text-xs">{row.original.email ?? '—'}</p>
         </div>
       ),

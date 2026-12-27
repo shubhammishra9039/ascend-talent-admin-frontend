@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, ArrowLeft, Ban, CheckCircle2, Loader2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Ban, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useState } from 'react';
@@ -8,18 +8,17 @@ import { toast } from 'sonner';
 import { errorText } from '@/lib/api/errors';
 import { Can } from '@/components/common/can';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
+import { ProfileBanner } from '@/components/common/profile-banner';
 import { ReasonDialog } from '@/components/common/reason-dialog';
 import { StatusBadge } from '@/components/common/status-badge';
 import { ErrorState } from '@/components/feedback/error-state';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { label, MISSING_PROFILE_LABELS } from '@/config/labels';
-import { formatDate, initials } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import { useSetStudentBlocked, useStudent } from '../hooks';
 import { StudentAdmissions } from '@/features/admissions/components/student-admissions';
 import { StudentPayments } from '@/features/payments/components/student-payments';
@@ -27,6 +26,10 @@ import { ActivityTab } from './activity-tab';
 import { CompletionBar } from './completion-bar';
 import { DocumentsTab } from './documents-tab';
 import { ProfileTab } from './profile-tab';
+
+/** Underlined tabs in the brand colour, sitting on the row's bottom border. */
+const TAB_CLASS =
+  'px-0 data-[state=active]:text-primary dark:data-[state=active]:text-primary after:bg-primary group-data-[orientation=horizontal]/tabs:after:bottom-0';
 
 const TABS = ['profile', 'documents', 'admissions', 'payments', 'activity'] as const;
 
@@ -64,75 +67,93 @@ export function StudentDetailView({ id }: { id: string }) {
 
   return (
     <>
-      <Button variant="ghost" size="sm" className="-ml-2" asChild>
-        <Link href="/students">
-          <ArrowLeft /> All students
-        </Link>
-      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Button variant="ghost" size="sm" className="-ml-2" asChild>
+          <Link href="/students">
+            <ArrowLeft /> All students
+          </Link>
+        </Button>
+        <Can permission="student:block">
+          {blocked ? (
+            <Button variant="outline" size="sm" onClick={() => setDialog('unblock')}>
+              <CheckCircle2 /> Unblock account
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-destructive hover:text-destructive"
+              onClick={() => setDialog('block')}
+            >
+              <Ban /> Block account
+            </Button>
+          )}
+        </Can>
+      </div>
 
-      <Card>
-        <CardContent className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div className="flex min-w-0 items-center gap-4">
-            <Avatar className="size-14">
-              <AvatarFallback className="bg-primary text-primary-foreground text-lg">{initials(name)}</AvatarFallback>
-            </Avatar>
-            <div className="min-w-0 space-y-1.5">
-              <h1 className="truncate text-xl font-semibold">{name}</h1>
-              <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                <span className="tabular font-medium">{student.studentCode}</span>
-                <span>Joined {formatDate(student.createdAt)}</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <StatusBadge status={student.verificationStatus} />
-                <StatusBadge status={user.status} />
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-col gap-3 md:items-end">
-            <div className="w-full md:w-56">
-              <p className="text-muted-foreground mb-1 text-xs">Profile completion</p>
-              <CompletionBar value={student.profileCompletion} />
-            </div>
-            <Can permission="student:block">
-              {blocked ? (
-                <Button variant="outline" onClick={() => setDialog('unblock')}>
-                  <CheckCircle2 /> Unblock account
-                </Button>
-              ) : (
-                <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setDialog('block')}>
-                  <Ban /> Block account
-                </Button>
-              )}
-            </Can>
-          </div>
-        </CardContent>
+      <Card className="gap-0 overflow-hidden py-0">
+        <ProfileBanner
+          as="h1"
+          name={name}
+          subtitle={
+            <span className="tabular">
+              {student.studentCode} · Joined {formatDate(student.createdAt)}
+            </span>
+          }
+        />
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 p-5 sm:p-6 lg:grid-cols-4">
+          <Summary label="Verification">
+            <StatusBadge status={student.verificationStatus} />
+          </Summary>
+          <Summary label="Account">
+            <StatusBadge status={user.status} />
+          </Summary>
+          <Summary label="Documents">
+            {documents.length ? `${documents.length} uploaded` : 'None uploaded'}
+            {pendingDocs > 0 && <span className="text-warning"> · {pendingDocs} to review</span>}
+          </Summary>
+          <Summary label="Profile completion">
+            <CompletionBar value={student.profileCompletion} className="max-w-56" />
+          </Summary>
+        </dl>
+        {student.missingProfileItems.length > 0 && (
+          <p className="bg-muted/50 flex gap-2.5 border-t px-5 py-3 text-sm sm:px-6">
+            <AlertTriangle className="text-warning mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>
+              <span className="font-medium">Profile incomplete.</span>{' '}
+              <span className="text-muted-foreground">
+                Missing: {student.missingProfileItems.map((item) => label(MISSING_PROFILE_LABELS, item)).join(', ')}
+              </span>
+            </span>
+          </p>
+        )}
       </Card>
 
-      {student.missingProfileItems.length > 0 && (
-        <Alert>
-          <AlertTriangle />
-          <AlertTitle>Profile incomplete</AlertTitle>
-          <AlertDescription>
-            Missing: {student.missingProfileItems.map((item) => label(MISSING_PROFILE_LABELS, item)).join(', ')}
-          </AlertDescription>
-        </Alert>
-      )}
-
       <Tabs value={tab} onValueChange={(v) => void setTab(v as (typeof TABS)[number])}>
-        <TabsList>
-          <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="documents">
-            Documents
-            {pendingDocs > 0 && (
-              <Badge className="bg-warning ml-1 h-5 min-w-5 px-1.5 text-white" aria-label={`${pendingDocs} pending`}>
-                {pendingDocs}
-              </Badge>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="admissions">Applications</TabsTrigger>
-          <TabsTrigger value="payments">Payments</TabsTrigger>
-          <TabsTrigger value="activity">Admin activity</TabsTrigger>
-        </TabsList>
+        <div className="overflow-x-auto border-b">
+          <TabsList variant="line" className="gap-6 p-0 group-data-[orientation=horizontal]/tabs:h-11">
+            <TabsTrigger value="profile" className={TAB_CLASS}>
+              Profile
+            </TabsTrigger>
+            <TabsTrigger value="documents" className={TAB_CLASS}>
+              Documents
+              {pendingDocs > 0 && (
+                <Badge className="bg-warning ml-1 h-5 min-w-5 px-1.5 text-white" aria-label={`${pendingDocs} pending`}>
+                  {pendingDocs}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="admissions" className={TAB_CLASS}>
+              Applications
+            </TabsTrigger>
+            <TabsTrigger value="payments" className={TAB_CLASS}>
+              Payments
+            </TabsTrigger>
+            <TabsTrigger value="activity" className={TAB_CLASS}>
+              Admin activity
+            </TabsTrigger>
+          </TabsList>
+        </div>
         <TabsContent value="profile" className="mt-4">
           <ProfileTab data={query.data} />
         </TabsContent>
@@ -173,20 +194,20 @@ export function StudentDetailView({ id }: { id: string }) {
   );
 }
 
+function Summary({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-muted-foreground text-xs">{label}</dt>
+      <dd className="mt-1.5 text-sm font-medium">{children}</dd>
+    </div>
+  );
+}
+
 function DetailSkeleton() {
   return (
     <div className="space-y-6" aria-busy>
-      <Skeleton className="h-8 w-40" />
-      <Card>
-        <CardContent className="flex items-center gap-4">
-          <Skeleton className="size-14 rounded-full" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-5 w-48" />
-            <Skeleton className="h-4 w-64" />
-          </div>
-          <Loader2 className="text-muted-foreground size-5 animate-spin" />
-        </CardContent>
-      </Card>
+      <Skeleton className="h-8 w-32" />
+      <Skeleton className="h-60 w-full rounded-xl" />
       <Skeleton className="h-9 w-72" />
       <div className="grid gap-4 lg:grid-cols-3">
         <Skeleton className="h-64 lg:col-span-2" />

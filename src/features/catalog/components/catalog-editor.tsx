@@ -26,7 +26,7 @@ function BackLink({ kind }: { kind: CatalogKind }) {
 
 export function NewCatalogItem({ kind }: { kind: CatalogKind }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <BackLink kind={kind} />
       <PageHeader title={`New ${kind}`} description="It is saved as a draft. Publish it when it is ready for students." />
       <CatalogForm kind={kind} />
