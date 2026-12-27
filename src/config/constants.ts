@@ -64,11 +64,11 @@ export type PaymentPurpose = (typeof PAYMENT_PURPOSES)[number];
 export const PAYMENT_PLANS = ['installment', 'full'] as const;
 export type PaymentPlan = (typeof PAYMENT_PLANS)[number];
 
-/** Upload limits per purpose (backend/src/modules/files/files.service.ts UPLOAD_RULES). */
+/** Upload limits per purpose (backend/src/modules/files/files.service.ts UPLOAD_RULES; Cloudinary takes at most 100 MB). */
 export const UPLOAD_RULES = {
   catalog_image: { mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], maxSize: 2 * 1024 * 1024 },
   catalog_brochure: { mimeTypes: ['application/pdf'], maxSize: 10 * 1024 * 1024 },
-  lesson_video: { mimeTypes: ['video/mp4', 'video/webm'], maxSize: 500 * 1024 * 1024 },
+  lesson_video: { mimeTypes: ['video/mp4', 'video/webm'], maxSize: 100 * 1024 * 1024 },
   lesson_attachment: { mimeTypes: ['application/pdf'], maxSize: 20 * 1024 * 1024 },
 } as const;
 

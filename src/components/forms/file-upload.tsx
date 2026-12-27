@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { UPLOAD_RULES, type UploadPurpose } from '@/config/constants';
 import { filesApi, useFileUrl } from '@/features/files/api';
+import { errorText } from '@/lib/api/errors';
 import { cn } from '@/lib/utils';
 
 /**
@@ -38,7 +39,7 @@ export function FileUpload({
       setLocal({ id: info.id, name: info.fileName, url: isImage ? URL.createObjectURL(file) : null });
       onChange(info.id);
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(errorText(e));
     } finally {
       setProgress(null);
       if (input.current) input.current.value = '';
